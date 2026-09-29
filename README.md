@@ -217,7 +217,7 @@ The home page is **five stacked territories**, in this order:
 | # | Sliver | Territory | What it is |
 | :-: | --- | --- | --- |
 | 01 | Portfolio | Paper | Hero — name, bio, portrait |
-| 02 | Project Gallery | Ink | Horizontal parallax showcase |
+| 02 | Project Gallery | Ink | Horizontal travelling showcase |
 | 03 | Skills | Vermillion | Scroll-pinned 3D carousel |
 | 04 | Softwares / Programs | Paper | Scroll-pinned reel, snapping logo to logo |
 | 05 | Data | Ink | Count-up stat figures, full-height |
@@ -299,13 +299,14 @@ Insert, remove or reorder a panel and the rest renumber themselves.
   guarded, so it costs nothing until something wants it again.
 
 <details>
-<summary><b>02 · Project gallery — horizontal parallax</b></summary>
+<summary><b>02 · Project gallery — horizontal travel</b></summary>
 
 <br>
 
 Scroll-pinned, adapted from [Codrops' horizontal parallax
 gallery](https://tympanus.net/codrops/2026/02/19/creating-a-smooth-horizontal-parallax-gallery-from-dom-to-webgl/)
 and rebuilt with no dependencies (the original is Vite + TypeScript with a Three.js path).
+The demo's per-plate parallax has since been removed here; see *Parallax, removed* below.
 
 **Two rows of two, travelling against each other.** Both rows are the same thing — a
 project title over its own plates — rendered by the same `pxGroup()`. They differ only in
@@ -323,8 +324,19 @@ and Planetary Gearbox is deliberately excluded. Custom CNC Machine Design is the
 entry left with no `PROJECTS` record, so its gallery is still written inline. Galleries for projects that *do* exist in
 `PROJECTS` are referenced rather than copied, so image lists stay single-sourced.
 
-**Parallax** is ported from the demo's three tunables, pushed well past its defaults
-because here the whole row is sliding too, which the demo never has to fight:
+#### Parallax, removed
+
+**The per-plate parallax is gone.** The plates are `clamp(140px, 24vh, 256px)` tall, and at
+that size the drift was never legible enough to earn the zoom it needed: to give the image
+somewhere to travel it had to be scaled 1.563×, which cropped every photograph by a third
+to buy an effect you could not really see. The images now sit at their natural crop and the
+rows simply travel.
+
+The derivation is kept here rather than as dead code, because the effect is **earmarked for
+a Formula Student gallery** where the plates will be large enough to carry it. To reinstate:
+restore the three tunables, scale `.px-plate img` by `PX_ZOOM`, and run the per-plate loop
+inside `updateGallery()` after the row transforms. The working version is in git history,
+before *Remove the per-plate parallax from the project gallery*.
 
 | Constant | Here | Demo |
 | --- | :-: | :-: |
@@ -342,6 +354,9 @@ drift moves through. Max drift is **28% of plate width**. Raising intensity mean
 Drift is eased into the buffer with `tanh` rather than clipping at it, bounded at
 `(1 − uvScale) / (2 × uvScale)` — exactly the headroom the zoom provides — so an image
 edge can never appear.
+
+Sizing is the lesson: pick the plate height first, then decide whether a drift of a few
+percent of that width is something anyone will notice.
 
 **If it scrolls by hand instead of pinning**, the `.is-strip` fallback is active. Call
 `pxWhy()` in the console; it prints which trigger fired. There is **no width gate** — a

@@ -575,13 +575,12 @@
     .px-plate.r-45{aspect-ratio:4/5;}
     .px-plate.r-11{aspect-ratio:1/1;}
     .px-plate.r-1610{aspect-ratio:16/10;}
-    /* The image covers the plate and is then scaled up by 1/uvScale. That
-       zoom is the buffer the horizontal drift travels through — the DOM
-       equivalent of the shader's `uv -= .5; uv *= uUvScale; uv += .5`. */
+    /* Plain cover fill. This used to be scaled up by 1/uvScale to give the
+       per-plate parallax drift a buffer to travel through; both the drift and
+       the zoom are gone, so the photograph sits at its natural crop. */
     .px-plate img{
       position:absolute;inset:0;width:100%;height:100%;
-      object-fit:cover;display:block;transform-origin:50% 50%;
-      backface-visibility:hidden;
+      object-fit:cover;display:block;
     }
     /* Placeholder tile — a drawing-sheet plate awaiting its photograph, not
        an empty box. Big muted index, mono caption on the baseline. */
@@ -630,7 +629,6 @@
     }
     .px-wrap.is-strip .px-group{scroll-snap-align:start;}
 
-    .px-wrap.is-strip .px-plate img{transform:none !important;}
     /* Keep the scroll affordance, but as a hairline rather than chrome */
     .px-wrap.is-strip .px-track{scrollbar-width:thin;scrollbar-color:var(--accent) transparent;}
     .px-wrap.is-strip .px-track::-webkit-scrollbar{height:2px;}
@@ -2148,7 +2146,7 @@ function applySection(target, options = {}) {
   if (typeof updateCanvasTerritory === 'function') { updateCanvasTerritory(); }
   if (resolvedTarget === 'easter') { resetDraw(); }
   if (resolvedTarget === 'home' && typeof updateCylinder === 'function') { updateCylinder(); }
-  if (resolvedTarget === 'home' && typeof layoutParallax === 'function') { layoutParallax(); }
+  if (resolvedTarget === 'home' && typeof layoutGallery === 'function') { layoutGallery(); }
 }
 
 /* Releases an entrance held back by `holdFade`. Safe to call spuriously:
@@ -3010,7 +3008,7 @@ function ssApply() {
   window.scrollTo(0, ssCurrent);
   if (typeof updateCylinder === 'function') updateCylinder();
   if (typeof updateSoftwareReel === 'function') updateSoftwareReel();
-  if (typeof updateParallax === 'function') updateParallax();
+  if (typeof updateGallery === 'function') updateGallery();
   if (typeof updateGfxScroll === 'function') updateGfxScroll();
   if (typeof updateNavTerritory === 'function') updateNavTerritory();
   if (typeof updateCanvasTerritory === 'function') updateCanvasTerritory();
@@ -3241,16 +3239,6 @@ const pxTrack = document.getElementById('px-track');
 const pxTrackB = document.getElementById('px-track-b');
 const pxBar   = document.getElementById('px-progress-bar');
 
-/* Ported from the Codrops gallery's three tunables, same names and meaning.
-   Well above the demo's 0.4 / 1.0 / 0.85 — the drift has to read while the
-   whole row is also sliding, which the demo does not have to contend with. */
-const PX_INTENSITY    = 1.15;   // demo default 0.4
-const PX_SHADER_MULT  = 1.75;   // demo default 1.0
-const PX_UV_SCALE     = 0.64;   // demo default 0.85 — lower = more zoom, more buffer
-/* Headroom the zoom provides, as a fraction of plate width. Keeping the drift
-   inside this is what guarantees an image edge never shows. */
-const PX_MAX = (1 - PX_UV_SCALE) / (2 * PX_UV_SCALE);
-const PX_ZOOM = 1 / PX_UV_SCALE;
 const PX_RATIOS = ['r-45','r-1610','r-11','r-45','r-1610'];
 const IMG_RE = /\.(png|jpe?g|gif|webp|svg)$/i;
 
@@ -3275,7 +3263,7 @@ const SHOWCASE_ROWS = [
   ],
 ];
 
-let pxPlates = [], pxDistance = 0, pxDistanceB = 0, pxPin = 0, pxStrip = false;
+let pxDistance = 0, pxDistanceB = 0, pxPin = 0, pxStrip = false;
 
 function pxGroup(proj){
   const plates = (proj.gallery || []).map((entry, i) => {
@@ -3299,18 +3287,16 @@ function pxGroup(proj){
          '</article>';
 }
 
-function buildParallax(){
+function buildGallery(){
   if (!pxTrack || !pxTrackB) return;
   pxTrack.innerHTML  = SHOWCASE_ROWS[0].map(pxGroup).join('');
   pxTrackB.innerHTML = SHOWCASE_ROWS[1].map(pxGroup).join('');
-  pxPlates = [...pxTrack.querySelectorAll('.px-plate'),
-              ...pxTrackB.querySelectorAll('.px-plate')];
 }
 
 /* Each row travels its own full distance over the same progress, so they
    finish together regardless of which is wider. The pin lasts as long as the
    longer of the two needs. */
-function layoutParallax(){
+function layoutGallery(){
   if (!pxWrap || !pxTrack) return;
   /* No width gate: a narrow desktop window should still pin. Touch keeps the
      native strip, because there vertical swipes would fight the pin for
@@ -3322,8 +3308,6 @@ function layoutParallax(){
     pxWrap.style.height = '';
     pxTrack.style.transform = '';
     if (pxTrackB) pxTrackB.style.transform = '';
-    pxPlates.forEach(pl => { const i = pl.firstElementChild;
-      if (i && i.tagName === 'IMG') i.style.transform = ''; });
     return;
   }
 
@@ -3332,10 +3316,10 @@ function layoutParallax(){
   pxDistanceB = pxTrackB ? Math.max(0, pxTrackB.scrollWidth - vw) : 0;
   pxPin = Math.max(pxDistance, pxDistanceB);
   pxWrap.style.height = (window.innerHeight + pxPin) + 'px';
-  updateParallax();
+  updateGallery();
 }
 
-function updateParallax(){
+function updateGallery(){
   if (!pxWrap || !pxTrack || pxStrip) return;
   if (!pxHome || !pxHome.classList.contains('active')) return;
 
@@ -3347,31 +3331,13 @@ function updateParallax(){
   pxTrack.style.transform = 'translate3d(' + (-p * pxDistance) + 'px,0,0)';
   if (pxTrackB) pxTrackB.style.transform = 'translate3d(' + (-(1 - p) * pxDistanceB) + 'px,0,0)';
   if (pxBar) pxBar.style.width = (p * 100) + '%';
-
-  /* Per plate, the demo's mapping: how far the frame's centre sits from the
-     viewport centre as a fraction of the FULL viewport width — so n spans
-     about +/-0.5, not +/-1 — scaled by intensity and the multiplier. tanh
-     eases into the buffer instead of clipping at it. */
-  const vw = window.innerWidth;
-  for (const plate of pxPlates) {
-    const img = plate.firstElementChild;
-    if (!img || img.tagName !== 'IMG') continue;
-    const r = plate.getBoundingClientRect();
-    if (r.right < -240 || r.left > vw + 240) continue;                 // offscreen
-    const n = ((r.left + r.width / 2) - vw / 2) / vw;
-    const raw = n * PX_INTENSITY * PX_SHADER_MULT;
-    const drift = PX_MAX * Math.tanh(raw / PX_MAX);
-    // Drift is a fraction of plate width, so wide plates travel further.
-    img.style.transform =
-      'translate3d(' + (-drift * r.width).toFixed(2) + 'px,0,0) scale(' + PX_ZOOM.toFixed(4) + ')';
-  }
 }
 
 /* Why the gallery is scrolling by hand instead of pinning. Call in the
    console: pxWhy() */
 window.pxWhy = function(){
   const r = {
-    mode: pxStrip ? 'STRIP (manual scroll)' : 'PINNED (parallax)',
+    mode: pxStrip ? 'STRIP (manual scroll)' : 'PINNED',
     windowWidth: window.innerWidth,
     touchDevice: window.matchMedia('(hover:none)').matches,
     reducedMotion: prefersReducedMotion,
@@ -3381,11 +3347,11 @@ window.pxWhy = function(){
 };
 
 if (pxWrap) {
-  buildParallax();
-  layoutParallax();
-  window.addEventListener('resize', layoutParallax);
-  window.addEventListener('scroll', updateParallax, { passive:true });
-  window.addEventListener('load', layoutParallax);
+  buildGallery();
+  layoutGallery();
+  window.addEventListener('resize', layoutGallery);
+  window.addEventListener('scroll', updateGallery, { passive:true });
+  window.addEventListener('load', layoutGallery);
 }
 
 /* ═══════════════════════════════════════

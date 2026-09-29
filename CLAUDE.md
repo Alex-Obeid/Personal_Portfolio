@@ -69,7 +69,7 @@ Desktop scrolling is eased in JS: a rAF loop lerps the **real document scroll po
 
 > **Scroll-linked animation is driven from `ssApply()`, not the `scroll` event.** Programmatic
 > scrolls fire `scroll` unreliably. `ssApply()` calls `updateCylinder`, `updateSoftwareReel`,
-> `updateParallax`, `updateGfxScroll`, `updateNavTerritory`, `updateCanvasTerritory`. Anything
+> `updateGallery`, `updateGfxScroll`, `updateNavTerritory`, `updateCanvasTerritory`. Anything
 > new that tracks scroll position belongs there too.
 
 Touch is excluded (`pointer:fine`) and the whole thing is off under `prefers-reduced-motion`.
@@ -82,7 +82,7 @@ wrapper `height: 100vh + n × step`, a `position:sticky; top:0; height:100vh` ch
 
 | Panel | Wrapper | Step |
 | --- | --- | :-: |
-| 02 Project gallery | `.px-wrap` | horizontal parallax |
+| 02 Project gallery | `.px-wrap` | horizontal travel |
 | 03 Skills | `.cyl-wrap` | `--cyl-step` 64vh |
 | 04 Software reel | `.sw-sect` | `--sw-step` 40vh |
 
