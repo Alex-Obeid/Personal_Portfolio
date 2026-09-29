@@ -1529,7 +1529,7 @@
   </div>
 
   <div class="projects-group fade-in" style="animation-delay:.1s">
-    <h3 class="projects-group-title"><span>Main Projects</span><span>02 Entries</span></h3>
+    <h3 class="projects-group-title"><span>Main Projects</span><span>03 Entries</span></h3>
     <div class="masonry">
       <div class="proj-brick wide cb" data-proj="1" onclick="openProject(1)">
         <div class="brick-visual" style="background:url('images/wheel-hub-machining/web/attempt-1-vs-2-a.jpg') center/cover no-repeat;">
@@ -1559,6 +1559,24 @@
           <div class="brick-cta">Open Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
         </div>
       </div>
+
+      <!-- Placeholder. The box holds its slot in the reading order; there is no
+           PROJECTS record behind it yet, so it carries no data-proj, no onclick
+           and no "Open Project" CTA, because none of those would do anything.
+           To activate it: APPEND an entry to PROJECTS (never insert, openProject
+           takes a raw array index), then add data-proj="<n>" onclick="openProject(<n>)"
+           here along with the tags, description and CTA the other cards carry.
+           It is a Main project, so it takes the case-study `story` template. -->
+      <div class="proj-brick sq cd">
+        <div class="brick-visual">
+          <span class="brick-wm">04</span>
+          <div class="brick-corner"></div>
+        </div>
+        <div class="brick-body">
+          <div class="brick-title">Custom CNC Machine Design</div>
+          <div class="brick-state">Project State: Planned</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1569,7 +1587,7 @@
       <div class="proj-brick tall ca" data-proj="0" onclick="openProject(0)">
         <div class="brick-visual" style="background:url('images/planetary-gearbox/main-render.png') center/cover no-repeat;">
           <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.05) 0%,rgba(0,0,0,0.5) 100%);"></div>
-          <span class="brick-wm">04</span>
+          <span class="brick-wm">05</span>
           <div class="brick-corner"></div>
         </div>
         <div class="brick-body">
@@ -1585,7 +1603,7 @@
       <div class="proj-brick short ce" data-proj="4" onclick="openProject(4)">
         <div class="brick-visual" style="background:url('images/general-cnc-operation/web/nylon-stepped-part.jpg') center/cover no-repeat;">
           <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.05) 0%,rgba(0,0,0,0.5) 100%);"></div>
-          <span class="brick-wm">05</span>
+          <span class="brick-wm">06</span>
           <div class="brick-corner"></div>
         </div>
         <div class="brick-body">
@@ -1789,7 +1807,7 @@
 ═══════════════════════════════════════ */
 const PROJECTS = [
   {
-    num: '04',
+    num: '05',
     badge: 'Mechanical · CAD',
     heroImage: 'images/planetary-gearbox/main-render.png',
     title: 'Planetary Gearbox',
@@ -1993,7 +2011,7 @@ const PROJECTS = [
     gallery: ['Chassis Concept','Suspension Rig','Aero Package','Track Testing'],
   },
   {
-    num: '05',
+    num: '06',
     badge: 'Manufacturing · Machining',
     title: 'General CNC Lathe & 3-Axis Mill Operation',
     tags: ['CNC Lathe','3-Axis Mill','Turning','Milling','Workholding','Metrology'],
