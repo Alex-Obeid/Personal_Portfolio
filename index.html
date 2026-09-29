@@ -860,14 +860,14 @@
     .proj-banner{
       display:block;
       width:100%;
-      /* button reset D it is a real control, not a div */
+      /* button reset — it is a real control, not a div */
       text-align:left;font:inherit;color:var(--fg);padding:0;
     }
     /* The picture leads, full width across the top. Sized by height rather
        than aspect-ratio so it stays a band on a phone instead of collapsing
        to a 130px sliver at 3:1. Drop a photo in with an inline
        background:url(...) center/cover, the way the Planetary Gearbox card
-       does D until then the flat accent block is the artwork. */
+       does — until then the flat accent block is the artwork. */
     .proj-banner .brick-visual{
       height:clamp(210px,30vw,430px);
       align-items:flex-end;justify-content:flex-start;
@@ -957,6 +957,143 @@
     .sidebar-tags{display:flex;flex-wrap:wrap;gap:6px;}
     .sidebar-tag{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--rule-strong);color:var(--fg);border-radius:0;transition:background var(--snap),color var(--snap),border-color var(--snap);}
     .sidebar-tag:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+
+    /* ══ CASE STUDY — long-form project story ══
+       Opt-in. A PROJECTS entry carrying `story` renders this instead of the
+       plain body + gallery; entries without one are untouched, which is what
+       keeps the minor projects on the short template. Every block here is
+       built from the semantic tokens, so the page would survive being moved
+       onto an ink or vermillion ground. */
+    .detail-story{display:none;}
+    .detail-story.is-on{display:block;}
+    .detail-body.is-off,.detail-gallery.is-off,.sidebar-card.is-off{display:none;}
+
+    /* Measure. The main column runs wide on a large screen and prose at that
+       width is unreadable, so type is capped while media stays full width. */
+    .st-lede,.st-p,.st-ch-d,.st-ops-note{max-width:66ch;}
+    .st-lede{font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.62;color:var(--fg);margin-bottom:30px;}
+    .st-p{font-size:.95rem;line-height:1.75;color:var(--fg-2);margin-bottom:16px;}
+    .st-p strong{color:var(--fg);font-weight:600;}
+
+    /* Chapter head — index, keyline, title, mono dek. The dek is held to
+       one short line on purpose: uppercase mono only reads as a label at
+       that length, and the limit keeps the writing honest. */
+    .st-ch{margin:62px 0 22px;border-top:2px solid var(--rule-strong);padding-top:14px;scroll-margin-top:100px;}
+    .st-ch:first-child{margin-top:38px;}
+    .st-ch-n{display:block;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:11px;}
+    .st-ch-t{font-family:'Archivo Black',sans-serif;font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.02;letter-spacing:-.032em;text-transform:uppercase;color:var(--fg);margin-bottom:9px;}
+    .st-ch-d{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-2);line-height:1.6;}
+
+    /* Figure. A hairline keyline, no radius, object-fit:cover, and a mono
+       caption beneath split left/right across the image's measure.
+       Photography stays in colour. The only graded image on the site is the
+       home hero's portrait (.hero-figure img); on a machining case study the
+       material is the subject, so aluminium against nylon, an oxidised
+       insert or the colour of a chip is evidence rather than decoration.
+       These were built in grayscale first and changed on purpose: leave
+       them in colour. */
+    /* One measure for every block, so the story keeps a single right edge.
+       Prose sits shorter than it inside that, which is where the asymmetry
+       comes from. Uncapped, a full-width 4:3 photograph came out 758px tall
+       on a 1440px screen and swamped the writing around it. */
+    .st-fig,.st-duo,.st-grid,.st-log,.st-ops,.st-slot{margin:24px 0 30px;max-width:860px;}
+    .st-fig.is-narrow,.st-duo.is-narrow{max-width:460px;}
+    .st-media{position:relative;display:block;overflow:hidden;background:var(--surface);border:1px solid var(--rule-strong);}
+    .st-media img,.st-media video{width:100%;height:100%;display:block;object-fit:cover;}
+    .ar-c{aspect-ratio:21/9;}.ar-w{aspect-ratio:16/10;}.ar-l{aspect-ratio:4/3;}
+    .ar-s{aspect-ratio:1/1;}.ar-t{aspect-ratio:3/4;}.ar-p{aspect-ratio:9/16;}
+    .st-cap{display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin-top:9px;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.06em;line-height:1.55;color:var(--fg-2);}
+    .st-cap-i{flex-shrink:0;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);}
+
+    .st-duo-c{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    @media(max-width:580px){.st-duo-c{grid-template-columns:1fr;}}
+
+    /* Shared block label — same idiom as .projects-group-title. */
+    .st-blk-l{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);border-top:1px solid var(--rule-strong);padding-top:10px;margin-bottom:13px;}
+
+    /* Operation grid — contact-sheet cells, each with its own label strip.
+       The clips are all near-square, so a 1:1 cell crops none of them badly.
+       The label sits in a strip under the media rather than over it: an
+       overlay would need a scrim, and gradients are not in the language. */
+    .st-grid-c{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    @media(max-width:1040px){.st-grid-c{grid-template-columns:repeat(2,1fr);}}
+    .st-cell{border:1px solid var(--rule-strong);background:var(--surface);}
+    .st-cell .st-media{border:0;}
+    .st-cell-l{display:flex;align-items:baseline;gap:8px;padding:8px 10px;border-top:1px solid var(--rule-strong);font-family:'DM Mono',monospace;font-size:.53rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);line-height:1.3;}
+    .st-cell-n{flex-shrink:0;color:var(--accent);}
+
+    /* Fault log — symptom against what was done about it. A table of rules,
+       not a table of boxes. */
+    .st-log-r{display:grid;grid-template-columns:2.1rem minmax(0,1fr) minmax(0,1.32fr);gap:0 18px;padding:13px 0;border-top:1px solid var(--rule);}
+    .st-log-r:first-of-type{border-top-color:var(--rule-strong);}
+    .st-log-r:last-of-type{border-bottom:1px solid var(--rule);}
+    .st-log-n{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.14em;color:var(--accent);padding-top:3px;}
+    .st-log-s{font-size:.88rem;line-height:1.5;font-weight:600;color:var(--fg);}
+    .st-log-f{font-size:.85rem;line-height:1.62;color:var(--fg-2);}
+    @media(max-width:720px){
+      .st-log-r{grid-template-columns:2.1rem minmax(0,1fr);}
+      .st-log-f{grid-column:2;padding-top:7px;}
+    }
+
+    /* Operation / checklist run — numbered for a sequence, marked with an
+       accent square where the order carries no meaning. */
+    .st-ops-i{display:grid;grid-template-columns:2.1rem 1fr;gap:0 18px;align-items:baseline;padding:10px 0;border-top:1px solid var(--rule);font-size:.9rem;line-height:1.5;color:var(--fg);}
+    .st-ops-i:first-of-type{border-top-color:var(--rule-strong);}
+    .st-ops-i:last-of-type{border-bottom:1px solid var(--rule);}
+    .st-ops-n{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.14em;color:var(--accent);}
+    .st-ops-b{display:inline-block;width:7px;height:7px;background:var(--accent);}
+    .st-ops-note{font-size:.85rem;line-height:1.65;color:var(--fg-2);margin-top:14px;border-left:1px solid var(--accent);padding-left:15px;}
+
+    /* Reserved slot — media that does not exist yet. The crossed field is
+       the drafting convention for a deliberately empty area, so it reads as
+       reserved rather than broken. vector-effect keeps it a true hairline
+       under the non-uniform viewBox scale. */
+    .st-slot-b{position:relative;display:block;overflow:hidden;background:var(--surface);border:1px solid var(--rule-strong);aspect-ratio:16/9;}
+    .st-slot-x{position:absolute;inset:0;width:100%;height:100%;color:var(--fg);}
+    .st-slot-tag{position:absolute;top:0;left:0;z-index:2;background:var(--accent);color:var(--on-accent);font-family:'DM Mono',monospace;font-size:.53rem;letter-spacing:.18em;text-transform:uppercase;padding:6px 11px;}
+    .st-slot-n{position:absolute;left:0;bottom:0;z-index:2;padding:9px 12px;font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-2);}
+
+    /* Contents rail. Two things it must not be. Its links are <button>s, not
+       anchors — an href would put a chapter id in the hash and
+       routeFromHash() would read it as an unknown section and bounce the
+       visitor home. And its container is a div carrying role=navigation
+       rather than a <nav>, because the site header is styled through a bare
+       `nav{position:fixed;top:0;left:0}` element selector: a <nav> here
+       inherits it and pins the rail to the top-left of the viewport. */
+    .st-toc{display:flex;flex-direction:column;}
+    .st-toc button{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;padding:7px 0;background:transparent;border:0;border-top:1px solid var(--rule);cursor:pointer;font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-2);transition:color var(--snap);}
+    .st-toc button:first-child{border-top:0;}
+    .st-toc button:hover{color:var(--fg);}
+    .st-toc button.on{color:var(--accent);}
+    .st-toc-n{flex-shrink:0;opacity:.62;}
+
+    /* The sidebar rides along on a page this long, so the contents rail and
+       the CTA stay reachable. Only above the breakpoint where the layout is
+       still two columns — below it the sidebar is stacked and sticking it
+       would pin it over the story.
+
+       Capped to the viewport and laid out as a flex column. Project Info,
+       Technologies and the button keep their natural height; the contents
+       list is the single thing allowed to shrink and scroll. Without that
+       the four blocks came to 838px against a 792px cap on a 900px screen,
+       so the whole column scrolled and "Discuss This Project" ended up below
+       an inner scrollbar. The sidebar keeps its own overflow as a last
+       resort for very short windows, where even the floored contents card
+       cannot fit. */
+    @media(min-width:861px){
+      .detail-sidebar.is-sticky{
+        position:sticky;top:88px;
+        max-height:calc(100vh - 108px);
+        display:flex;flex-direction:column;
+        overflow-y:auto;scrollbar-width:thin;
+      }
+      .detail-sidebar.is-sticky > *{flex:0 0 auto;}
+      .detail-sidebar.is-sticky > #detail-contents-card{
+        flex:0 1 auto;min-height:132px;
+        display:flex;flex-direction:column;
+      }
+      .detail-sidebar.is-sticky .st-toc{overflow-y:auto;min-height:0;scrollbar-width:thin;}
+    }
 
     /* CONTACT */
     .contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;max-width:900px;}
@@ -1239,7 +1376,7 @@
         <figcaption class="fig-cap t-label"><span>Fig. 01</span><span>Portrait</span></figcaption>
       </figure>
 
-      <p class="hero-bio fade-in" style="animation-delay:.16s">Automotive and motorsports focused — Formula Student, vehicle dynamics, CNC machining and simulation-driven design.</p>
+      <p class="hero-bio fade-in" style="animation-delay:.16s">Automotive and motorsports focused: Formula Student, vehicle dynamics, CNC machining and simulation-driven design.</p>
       <div class="hero-meta t-label fade-in" style="animation-delay:.22s">
         <span>Est. 2006</span><span>Beirut, LB</span><span>Available 2026</span>
       </div>
@@ -1369,9 +1506,8 @@
     <!-- A real <button>, not the <div onclick> the masonry cards still use, so
          it is keyboard-reachable and announced as interactive. Children are
          <span>s because a <button> may only contain phrasing content. -->
-    <button class="proj-brick proj-banner cc" type="button" data-proj="3" onclick="openProject(3)">
-      <!-- add  style="background:url('images/formula-student/hero.jpg') center/cover no-repeat;"  once there is a photo -->
-      <span class="brick-visual banner-visual">
+    <button class="proj-brick proj-banner cb" type="button" data-proj="3" onclick="openProject(3)">
+      <span class="brick-visual banner-visual" style="background:url('images/formula-student/full-assembly.png') center/cover no-repeat;">
         <span class="brick-wm">01</span>
         <span class="banner-kicker">Motorsport · Vehicle Dynamics</span>
         <span class="brick-corner"></span>
@@ -1381,7 +1517,7 @@
           <span class="brick-tag">Vehicle Dynamics</span><span class="brick-tag">Chassis</span><span class="brick-tag">Suspension</span><span class="brick-tag">Aerodynamics</span><span class="brick-tag">CAD</span>
         </span>
         <span class="brick-title banner-title">Formula Student</span>
-        <span class="brick-desc">A season-long competition car — vehicle dynamics, chassis and suspension design, aerodynamics and manufacturing, built to a rules package and a calendar that force real engineering trade-offs.</span>
+        <span class="brick-desc">A season-long competition car covering vehicle dynamics, chassis and suspension design, aerodynamics and manufacturing, built to a rules package and a calendar that force real engineering trade-offs.</span>
         <span class="banner-foot">
           <span class="brick-state">Project State: Ongoing</span>
           <span class="brick-cta">Open Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
@@ -1394,15 +1530,16 @@
     <h3 class="projects-group-title"><span>Main Projects</span><span>02 Entries</span></h3>
     <div class="masonry">
       <div class="proj-brick wide cb" data-proj="1" onclick="openProject(1)">
-        <div class="brick-visual">
+        <div class="brick-visual" style="background:url('images/wheel-hub-machining/web/attempt-1-vs-2-a.jpg') center/cover no-repeat;">
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.05) 0%,rgba(0,0,0,0.5) 100%);"></div>
           <span class="brick-wm">02</span>
           <div class="brick-corner"></div>
         </div>
         <div class="brick-body">
-          <div class="brick-tags"><span class="brick-tag">CNC</span><span class="brick-tag">CAM</span><span class="brick-tag">CAD</span></div>
-          <div class="brick-title">Wheel Hub CNC Maching</div>
-          <div class="brick-desc">Design and machining workflow for a precision aluminum mounting bracket, from CAD to toolpath strategy and finished part validation.</div>
-          <div class="brick-state">Project State: Completed</div>
+          <div class="brick-tags"><span class="brick-tag">CNC Turning</span><span class="brick-tag">CAM</span><span class="brick-tag">Feeds &amp; Speeds</span></div>
+          <div class="brick-title">Wheel Hub CNC Machining</div>
+          <div class="brick-desc">A full-size wheel hub, worked up through a half-scale test piece, two aluminium attempts and a full-scale nylon trial. Feeds, speeds, workholding, and what each failure fixed.</div>
+          <div class="brick-state">Project State: Ongoing</div>
           <div class="brick-cta">Open Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
         </div>
       </div>
@@ -1436,7 +1573,7 @@
         <div class="brick-body">
           <div class="brick-tags"><span class="brick-tag">Mechanical</span><span class="brick-tag">CAD</span></div>
           <div class="brick-title">Planetary Gearbox</div>
-          <div class="brick-desc">A fully designed and 3D-printed planetary gearbox modelled in SolidWorks — sun gear, planet gears, ring gear, and carrier.</div>
+          <div class="brick-desc">A fully designed and 3D-printed planetary gearbox modelled in SolidWorks: sun gear, planet gears, ring gear, and carrier.</div>
           <div class="brick-state">Project State: Completed</div>
           <div class="brick-cta">Open Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
         </div>
@@ -1452,7 +1589,7 @@
         <div class="brick-body">
           <div class="brick-tags"><span class="brick-tag">CNC Lathe</span><span class="brick-tag">3-Axis Mill</span><span class="brick-tag">Machining</span></div>
           <div class="brick-title">General CNC Lathe &amp; 3-Axis Mill Operation</div>
-          <div class="brick-desc">Hands-on turning and milling — workholding, tool setting, offsets, and choosing speeds and feeds against the material actually on the machine.</div>
+          <div class="brick-desc">Hands-on turning and milling: workholding, tool setting, offsets, and choosing speeds and feeds against the material actually on the machine.</div>
           <div class="brick-state">Project State: Ongoing</div>
           <div class="brick-cta">Open Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
         </div>
@@ -1478,8 +1615,9 @@
       <div class="detail-rule"></div>
       <div class="detail-body" id="detail-body"></div>
       <div class="detail-gallery" id="detail-gallery"></div>
+      <div class="detail-story" id="detail-story"></div>
     </div>
-    <div class="detail-sidebar">
+    <div class="detail-sidebar" id="detail-sidebar">
       <div class="sidebar-card">
         <div class="sidebar-label">Project Info</div>
         <div id="detail-meta"></div>
@@ -1487,6 +1625,12 @@
       <div class="sidebar-card">
         <div class="sidebar-label">Technologies</div>
         <div class="sidebar-tags" id="detail-tags"></div>
+      </div>
+      <!-- Only filled for a project carrying a `story`; hidden otherwise, so
+           the short template's sidebar is exactly what it always was. -->
+      <div class="sidebar-card is-off" id="detail-contents-card">
+        <div class="sidebar-label">Contents</div>
+        <div class="st-toc" id="detail-contents" role="navigation" aria-label="Chapter contents" data-ss-pane></div>
       </div>
       <button class="btn btn-primary" style="width:100%;text-align:center;margin-top:4px" onclick="navigate('contact')">Discuss This Project</button>
     </div>
@@ -1655,7 +1799,7 @@ const PROJECTS = [
       { k:'Project State', v:'Completed' },
     ],
     body: `
-      <p>A fully designed and 3D-printed planetary gearbox, modelled from scratch in SolidWorks. The project involved designing all core components — the sun gear, planet gears, ring gear, and carrier — with precise involute tooth profiles and correct gear ratios.</p>
+      <p>A fully designed and 3D-printed planetary gearbox, modelled from scratch in SolidWorks. The project involved designing all core components (the sun gear, planet gears, ring gear, and carrier) with precise involute tooth profiles and correct gear ratios.</p>
       <p>Each part was designed with printability in mind, balancing wall thickness, clearances, and assembly tolerances to ensure the physical parts would fit and function correctly after printing.</p>
       <p>The final assembly was 3D printed and successfully assembled, validating the design's dimensional accuracy and mechanical function. The project deepened hands-on experience in parametric CAD modelling, gear geometry, and the relationship between digital design and physical manufacturing.</p>
     `,
@@ -1669,20 +1813,144 @@ const PROJECTS = [
   {
     num: '02',
     badge: 'Manufacturing · CNC',
-    title: 'Wheel Hub CNC Maching',
-    tags: ['CNC','CAM','CAD','GD&T','Manufacturing','Inspection'],
+    heroImage: 'images/wheel-hub-machining/web/tool-inventory.jpg',
+    title: 'Wheel Hub CNC Machining',
+    tags: ['CNC Turning','CAM','CamWorks','SolidWorks','Feeds & Speeds','GD&T','Workholding','Metrology'],
     meta: [
       { k:'Year', v:'2025' },
       { k:'Role', v:'Design + Manufacturing' },
-      { k:'Material', v:'6061-T6 Aluminum' },
-      { k:'Project State', v:'Completed' },
+      { k:'Machine', v:'2-Axis CNC Lathe' },
+      { k:'Stock', v:'7075 Aluminium, Nylon' },
+      { k:'Project State', v:'Ongoing' },
     ],
-    body: `
-      <p>This project focused on designing and machining a compact mounting bracket intended for high repeatability and clean load transfer. The part was modelled in CAD with machining-first design decisions, including corner reliefs, tool-accessible pockets, and realistic tolerancing.</p>
-      <p>The CAM process included roughing, finishing, and contour operations using a 3-axis CNC workflow. Tool selection, step-over, and feed/speed values were chosen to balance cycle time, surface finish, and dimensional stability.</p>
-      <p>After machining, critical dimensions were verified against the drawing to confirm tolerance compliance. The final part met functional requirements and provided practical experience in bridging digital design, CNC strategy, and post-process inspection.</p>
-    `,
-    gallery: ['Setup Sheet','Toolpath View','Machined Part','Inspection Check'],
+    // `story` sends this project down the long-form template. `gallery` is
+    // kept because the home parallax showcase reads it directly through
+    // SHOWCASE_ROWS — stills only, since pxGroup() has no video branch and
+    // would print a raw .mp4 path as a tile label. The clips live in `story`,
+    // which only the detail page renders.
+    gallery: [
+      'images/wheel-hub-machining/web/attempt-1-vs-2-a.jpg',
+      'images/wheel-hub-machining/web/surface-finish-tests.jpg',
+      'images/wheel-hub-machining/web/nylon-full-scale-result.jpg',
+      'images/wheel-hub-machining/web/tool-inventory.jpg',
+      'images/wheel-hub-machining/web/nylon-stock-runout-dial-indicator.jpg',
+    ],
+    story: [
+      { k:'lede', text:"The goal was easy to say and hard to do: turn a full-size wheel hub out of 7075 aluminium on a lab CNC lathe. Getting there has cost two scale models, one ruined billet, and a long argument with the machine about feeds and speeds." },
+
+      { k:'ch', short:'The Part', title:'The Part',
+        dek:'A half-scale test piece carrying every feature of the real one.' },
+      { k:'p', text:'Starting on expensive stock is a bad way to learn, so the hub was modelled at 50% and cut from aluminium found in the engineering lab. Small and cheap, but geometrically complete. Nothing was simplified away to make it easier to machine.' },
+      { k:'ops', label:'Features carried', num:false, items:[
+        'Wheel mounting flange',
+        'Brake disc mounting face',
+        'Tripod joint indent for the axle',
+        'Bearing seat, angular contact with dual grooves',
+      ] },
+      { k:'slot', tag:'Technical Drawing', note:'Dimensioned sheet to be added', ar:'ar-w' },
+
+      { k:'ch', short:'The Plan', title:'The Plan',
+        dek:'Seven operations, four turret stations, one setup.' },
+      { k:'p', text:'The lathe holds four tools at a time, so the sequence had to be planned around what the turret could carry rather than what the part would ideally want. Everything reachable from the front went into a single setup.' },
+      { k:'ops', label:'Operation sequence', num:true, items:[
+        'Face rough', 'Face finish', 'Turn rough',
+        'Circular groove rough', 'Circular groove finish',
+        'Turn finish', 'Rectangular groove',
+        'Facing operation on manual lathe',
+      ] },
+      { k:'fig', src:'images/wheel-hub-machining/web/turret-tool-selection.jpg', ar:'ar-t', narrow:true,
+        alt:'Four-station turret on the CNC lathe',
+        cap:'Four stations. Every tool the program calls has to be one of these.' },
+      { k:'slot', tag:'CamWorks Simulation · 50% Hub', note:'Toolpath simulation to be added', ar:'ar-w' },
+
+      { k:'ch', short:'Attempt One', title:'Attempt One',
+        dek:'The program ran. The part was scrap.' },
+      { k:'p', text:'The first cut went in on numbers taken more or less straight from CAM. The machine, the tooling and the stock each disagreed, separately and for different reasons.' },
+      { k:'duo', ar:'ar-l', items:[
+        { src:'images/wheel-hub-machining/web/attempt-1-roughing.mp4', cap:'Roughing at the original feeds and speeds.' },
+        { src:'images/wheel-hub-machining/web/attempt-1-face-crash.mp4', cap:"Facing, until it wasn't." },
+      ] },
+      { k:'log', label:'Fault log', rows:[
+        { s:'Feeds and speeds far too aggressive',
+          f:'CAM defaults assume a rigid production machine. Every number came back down to what a lab lathe can actually hold.' },
+        { s:'No constant surface speed',
+          f:"The control won't take a Vc setting at all, so the program was reworked to fixed RPM, chosen to track the target SFM as closely as one spindle speed can across the diameter range." },
+        { s:'G00 rapids tripped the drive',
+          f:"Rapid moves intermittently exceeded the machine's frequency limit and faulted mid-program, forcing a restart from the top. Replaced with fed G01 moves." },
+        { s:'X retracts hit the limit switches',
+          f:'A tight working envelope. Every retract was shortened to clear the part and nothing further.' },
+        { s:'Built-up edge and continuous chips',
+          f:'Coated carbide against what behaved like 5000-series aluminium, close to the worst pairing available, and no uncoated inserts on hand to swap to.' },
+        { s:'One centre-insert holder',
+          f:'Which put a hard limit on the geometry the program could reach. Features had to be planned around the single tool able to cut them.' },
+        { s:'The part turned in the chuck',
+          f:'Clamped on the narrow brake-disc flange, there was not enough jaw contact. The hub spun in the jaws and scored its own face.' },
+      ] },
+      { k:'fig', src:'images/wheel-hub-machining/web/attempt-1-result.jpg', ar:'ar-t', narrow:true,
+        alt:'First attempt wheel hub with torn flange',
+        cap:'Off the machine: torn flange, smeared finish, and witness marks where it slipped.' },
+
+      { k:'ch', short:'Fixing The Numbers', title:'Fixing The Numbers',
+        dek:'Back to the Vc formula, then a surface finish test.' },
+      { k:'p', text:"The whole program was recalculated in SolidWorks against the insert manufacturer's recommended cutting speed, solving for a fixed RPM that tracks the target surface speed as closely as one spindle speed can on a part whose diameter changes this much. Depths of cut and feed rates came down with it." },
+      { k:'p', text:'Then a session cutting the same stock with different inserts and different numbers, purely to see what each combination actually leaves behind.' },
+      { k:'fig', src:'images/wheel-hub-machining/web/surface-finish-tests.jpg', ar:'ar-l',
+        alt:'Two turned cylinders showing different surface finishes',
+        cap:'Same material, same machine, two inserts. The tool that cut each finish sits above it.' },
+
+      { k:'ch', short:'Attempt Two', title:'Attempt Two',
+        dek:'Same seven operations, same order. Different numbers.' },
+      { k:'p', text:'Nothing structural changed, only speeds, feeds and depths of cut. That was the point: one variable, isolated, so the result could only be read one way.' },
+      { k:'grid', label:'Attempt 02 · Operation sequence', items:[
+        { src:'images/wheel-hub-machining/web/facing.mp4', label:'Face' },
+        { src:'images/wheel-hub-machining/web/turn-roughing.mp4', label:'Turn Rough' },
+        { src:'images/wheel-hub-machining/web/groove-circular-roughing.mp4', label:'Circ. Groove Rough' },
+        { src:'images/wheel-hub-machining/web/groove-circular-finishing.mp4', label:'Circ. Groove Finish' },
+        { src:'images/wheel-hub-machining/web/groove-rectangular.mp4', label:'Rect. Groove' },
+        { src:'images/wheel-hub-machining/web/parting-from-stock.jpg', label:'Bandsaw Cut-Off' },
+      ] },
+      { k:'fig', src:'images/wheel-hub-machining/web/manual-lathe-facing-opposite-end.jpg', ar:'ar-t', narrow:true,
+        alt:'Manual lathe used to face the back of the hub',
+        cap:'The back face faced on the manual lathe, which saved a second CNC setup.' },
+      { k:'duo', ar:'ar-l', items:[
+        { src:'images/wheel-hub-machining/web/attempt-1-vs-2-a.jpg', cap:'Attempt two on the left, attempt one on the right.' },
+        { src:'images/wheel-hub-machining/web/attempt-1-vs-2-b.jpg', cap:'Same program, same order, same machine.' },
+      ] },
+      { k:'p', text:'Chatter dropped, the flange came off clean, and the geometry landed where the drawing put it. Continuous chips never fully went away. That is the aluminium and the coated inserts together, and no amount of tuning was going to fix it with the tooling available.' },
+
+      { k:'ch', short:'Full Scale In Nylon', title:'Full Scale, In Nylon',
+        dek:'The real diameter, in a material that forgives.' },
+      { k:'p', text:'Scaling up meant re-choosing tools, re-sequencing operations and recalculating feeds and speeds a third time, and at 120 mm the billet was close to the largest thing the machine could swing. Nylon went first, because a mistake in nylon costs an afternoon and a mistake in 7075 costs the billet.' },
+      { k:'fig', src:'images/wheel-hub-machining/web/stock-aluminium-and-nylon.jpg', ar:'ar-t', narrow:true,
+        alt:'Aluminium and nylon billets',
+        cap:'The 7075 billet and its nylon stand-in. Only one of them was allowed to go wrong.' },
+      { k:'slot', tag:'CamWorks Simulation · Full Scale', note:'Toolpath simulation to be added', ar:'ar-w' },
+      { k:'fig', src:'images/wheel-hub-machining/web/nylon-stock-runout-dial-indicator.jpg', ar:'ar-l',
+        alt:'Dial indicator checking runout on nylon stock',
+        cap:'Indicating the stock for runout before the first cut.' },
+      { k:'duo', ar:'ar-p', narrow:true, items:[
+        { src:'images/wheel-hub-machining/web/nylon-full-scale-turning.mp4', cap:'First setup, front side.' },
+        { src:'images/wheel-hub-machining/web/nylon-chip-generation.mp4', cap:"Nylon's answer to a continuous chip." },
+      ] },
+      { k:'fig', src:'images/wheel-hub-machining/web/nylon-full-scale-result.jpg', ar:'ar-l',
+        alt:'Full scale nylon hub in the chuck',
+        cap:'Off the first setup, still in the chuck, with the flange and bearing journal cut.' },
+      { k:'p', text:'The second setup ended it. A feed rate that had not come down far enough let the part turn in the jaws, and the chuck smeared itself across the bearing surface. Measured afterwards it was <strong>0.3\u20130.4 mm out</strong>, on a diameter meant to take an angular-contact bearing as an interference fit: heated, then slid on. Not a surface you can recover.' },
+
+      { k:'ch', short:'The 7075 Run', title:'What Changes For The 7075',
+        dek:'In progress.' },
+      { k:'p', text:'The aluminium cost $55 and there is exactly one of it, so the last run gets treated differently.' },
+      { k:'ops', label:'Before the first cut', num:false, items:[
+        'Full GD&amp;T on the drawing: datums, tolerances, and the geometry that actually matters',
+        'Tool setup and work offsets proven before anything spins',
+        'Complete toolpath simulation rather than a spot check',
+        'Feeds and speeds derived for 7075, not scaled down from nylon',
+        'A tailstock supporting the second setup',
+      ] },
+      { k:'p', text:'The tailstock needs a code change. Every tool change currently sends the turret home with <strong>G75 X0 Z0</strong>, straight through the space a tailstock would occupy, which is why the nylon part ran on jaw grip alone. Retracting to a defined safe position instead of machine origin lets the tailstock stay in place for the whole program. That takes load off the chuck, and takes my hands out of the way of the thing that has already gone wrong once.' },
+      { k:'slot', tag:'Final Part · 7075 Aluminium', note:'In progress', ar:'ar-w' },
+      { k:'p', text:"Three parts in, the part I set out to make still does not exist. The program that will make it is unrecognisable from the one I started with." },
+    ],
   },
   {
     num: '03',
@@ -1718,7 +1986,7 @@ const PROJECTS = [
     body: `
       <p>Formula Student is a season-long competition in which a student team designs, builds and races a single-seat car. The work spans vehicle dynamics, chassis and suspension design, aerodynamics and manufacturing, under a rules package and a calendar that force real engineering trade-offs rather than ideal ones.</p>
       <p>The focus here is the vehicle dynamics and suspension side: geometry targets, load cases, and the CAD of the components that have to deliver them. Decisions are checked against simulation before anything is cut, and against the car once it runs.</p>
-      <p>What the competition adds over a solo project is a loop that actually closes — a target set on paper, a part designed to hit it, and a measurement afterwards saying whether it did.</p>
+      <p>What the competition adds over a solo project is a loop that actually closes: a target set on paper, a part designed to hit it, and a measurement afterwards saying whether it did.</p>
     `,
     gallery: ['Chassis Concept','Suspension Rig','Aero Package','Track Testing'],
   },
@@ -1736,7 +2004,7 @@ const PROJECTS = [
     body: `
       <p>Hands-on operation of a CNC lathe and a 3-axis mill, covering the part of manufacturing that does not appear in a CAD model: workholding, tool setting, work offsets, and reading a job back off the machine rather than off the screen.</p>
       <p>Turning work covered facing, OD and ID operations, grooving and threading; milling covered facing, pocketing, drilling and contouring. Speeds and feeds were chosen against the material and tooling actually on hand rather than defaults, and adjusted once the first cut told the truth about rigidity and finish.</p>
-      <p>The value of it is calibration. Designing a part is a different exercise once you have had to hold it, reach it with a tool, and measure it afterwards — most of the machining-first decisions in the other projects here come from time spent at these two machines.</p>
+      <p>The value of it is calibration. Designing a part is a different exercise once you have had to hold it, reach it with a tool, and measure it afterwards. Most of the machining-first decisions in the other projects here come from time spent at these two machines.</p>
     `,
     heroImage: 'images/general-cnc-operation/web/nylon-stepped-part.jpg',
     gallery: [
@@ -1804,10 +2072,15 @@ function applySection(target, options = {}) {
   void sec.offsetHeight;
   fadeEls.forEach(el => { el.style.animation = ''; });
   if (options.updateHash !== false) {
-    const nextHash = `#${resolvedTarget}`;
+    // The detail page carries the project index, so the hash identifies what
+    // is on screen rather than just which section is.
+    const suffix = resolvedTarget === 'project-detail' && currentProject !== null
+      ? '/' + currentProject
+      : '';
+    const nextHash = `#${resolvedTarget}${suffix}`;
     if (window.location.hash !== nextHash) {
       ignoreNextHashChange = true;
-      window.location.hash = resolvedTarget;
+      window.location.hash = resolvedTarget + suffix;
       if (window.location.hash !== nextHash) {
         ignoreNextHashChange = false;
       }
@@ -1877,6 +2150,20 @@ function routeFromHash() {
     navigate('home', { updateHash: false, animate: false });
     return;
   }
+  // #project-detail/<idx> refills the case study before showing it. A bare
+  // #project-detail has nothing to fill the template with — that is what a
+  // reload on the detail page used to leave behind, a "Project Title" heading
+  // over empty panels — so it falls back to the project list instead.
+  const detail = rawHash.match(/^project-detail(?:\/(\d+))?$/);
+  if (detail) {
+    const idx = detail[1] === undefined ? -1 : Number(detail[1]);
+    if (PROJECTS[idx]) {
+      openProject(idx, { updateHash: false, animate: false });
+    } else {
+      navigate('projects', { animate: false });
+    }
+    return;
+  }
   if (sectionIds.has(rawHash)) {
     navigate(rawHash, { updateHash: false, animate: false });
     return;
@@ -1913,11 +2200,228 @@ window.addEventListener('hashchange', () => {
   routeFromHash();
 });
 
+
+/* ══ CASE STUDY RENDERER ══
+   A PROJECTS entry carrying `story` renders long-form instead of the plain
+   body + gallery: numbered chapters, captioned figures, a labelled operation
+   grid, a symptom/fix log and reserved slots for media that does not exist
+   yet. Entries without one take the original path untouched.
+
+   Block kinds:
+     lede  text                       opening paragraph, set larger
+     ch    n, of, title, dek, short   chapter head; `short` names it in the rail
+     p     text                       paragraph
+     fig   src, cap, ar, narrow       one figure + caption
+     duo   items[{src,cap}], ar       two side by side
+     grid  label, items[{src,label}]  contact sheet with per-cell op labels
+     log   label, rows[{s,f}]         symptom against fix
+     ops   label, items, note, num    operation run / checklist
+     slot  tag, note, ar              reserved media placeholder            */
+const ST_VID = /\.(mp4|webm)$/i;
+let stObs = null;
+
+/* preload="none" matters: nine clips on this page come to ~6 MB, and eager
+   loading would fetch all of them to show the first one. The observer starts
+   a clip when it arrives and pauses it when it leaves, so only what is
+   actually watched is ever fetched. Reduced motion gets ordinary players. */
+function stMedia(src, ar, alt) {
+  const cls = 'st-media' + (ar ? ' ' + ar : '');
+  if (ST_VID.test(src)) {
+    const at = prefersReducedMotion
+      ? 'controls preload="metadata"'
+      : 'loop playsinline preload="none" data-st-vid';
+    return '<div class="' + cls + '"><video src="' + src + '" ' + at + ' muted></video></div>';
+  }
+  return '<div class="' + cls + '"><img src="' + src + '" alt="' + (alt || '') +
+         '" loading="lazy" decoding="async"></div>';
+}
+
+function stCap(text, index) {
+  return '<div class="st-cap"><span>' + text + '</span>' +
+         (index ? '<span class="st-cap-i">' + index + '</span>' : '') + '</div>';
+}
+
+function stPad(n) { return String(n).padStart(2, '0'); }
+
+function renderStory(blocks) {
+  const total = blocks.filter(b => b.k === 'ch').length;
+  const toc = [];
+  let fig = 0, ch = 0, out = '';
+
+  blocks.forEach(b => {
+    switch (b.k) {
+
+      case 'lede':
+        out += '<p class="st-lede">' + b.text + '</p>';
+        break;
+
+      case 'p':
+        out += '<p class="st-p">' + b.text + '</p>';
+        break;
+
+      case 'ch': {
+        ch++;
+        const id = 'st-ch-' + ch;
+        toc.push({ id: id, n: stPad(ch), short: b.short || b.title });
+        out += '<div class="st-ch" id="' + id + '">' +
+                 '<span class="st-ch-n">' + stPad(ch) + ' / ' + stPad(total) + '</span>' +
+                 '<h2 class="st-ch-t">' + b.title + '</h2>' +
+                 (b.dek ? '<p class="st-ch-d">' + b.dek + '</p>' : '') +
+               '</div>';
+        break;
+      }
+
+      case 'fig':
+        fig++;
+        out += '<figure class="st-fig' + (b.narrow ? ' is-narrow' : '') + '">' +
+                 stMedia(b.src, b.ar || 'ar-l', b.alt) +
+                 stCap(b.cap, 'Fig. ' + stPad(fig)) +
+               '</figure>';
+        break;
+
+      case 'duo': {
+        let cells = '';
+        b.items.forEach(it => {
+          fig++;
+          cells += '<figure>' + stMedia(it.src, b.ar || 'ar-l', it.alt) +
+                   stCap(it.cap, 'Fig. ' + stPad(fig)) + '</figure>';
+        });
+        out += '<div class="st-duo' + (b.narrow ? ' is-narrow' : '') + '">' +
+                 '<div class="st-duo-c">' + cells + '</div>' +
+               '</div>';
+        break;
+      }
+
+      case 'grid': {
+        let cells = '';
+        b.items.forEach((it, i) => {
+          cells += '<div class="st-cell">' + stMedia(it.src, 'ar-s', it.label) +
+                     '<div class="st-cell-l"><span class="st-cell-n">' + stPad(i + 1) +
+                     '</span><span>' + it.label + '</span></div>' +
+                   '</div>';
+        });
+        out += '<div class="st-grid">' +
+                 '<div class="st-blk-l"><span>' + b.label + '</span><span>' +
+                   stPad(b.items.length) + ' Cells</span></div>' +
+                 '<div class="st-grid-c">' + cells + '</div>' +
+               '</div>';
+        break;
+      }
+
+      case 'log': {
+        let rows = '';
+        b.rows.forEach((r, i) => {
+          rows += '<div class="st-log-r">' +
+                    '<span class="st-log-n">' + stPad(i + 1) + '</span>' +
+                    '<div class="st-log-s">' + r.s + '</div>' +
+                    '<div class="st-log-f">' + r.f + '</div>' +
+                  '</div>';
+        });
+        out += '<div class="st-log">' +
+                 '<div class="st-blk-l"><span>' + b.label + '</span><span>' +
+                   stPad(b.rows.length) + ' Faults</span></div>' + rows +
+               '</div>';
+        break;
+      }
+
+      case 'ops': {
+        let items = '';
+        b.items.forEach((it, i) => {
+          const mark = b.num
+            ? '<span class="st-ops-n">' + stPad(i + 1) + '</span>'
+            : '<span class="st-ops-b"></span>';
+          items += '<div class="st-ops-i">' + mark + '<span>' + it + '</span></div>';
+        });
+        out += '<div class="st-ops">' +
+                 '<div class="st-blk-l"><span>' + b.label + '</span><span>' +
+                   stPad(b.items.length) + (b.num ? ' Ops' : ' Items') + '</span></div>' +
+                 items +
+                 (b.note ? '<p class="st-ops-note">' + b.note + '</p>' : '') +
+               '</div>';
+        break;
+      }
+
+      case 'slot':
+        out += '<div class="st-slot"><div class="st-slot-b' + (b.ar ? ' ' + b.ar : '') + '">' +
+                 '<span class="st-slot-tag">' + b.tag + '</span>' +
+                 '<svg class="st-slot-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+                   '<path d="M0 0 L100 100 M100 0 L0 100" fill="none" stroke="currentColor" ' +
+                   'stroke-width="1" vector-effect="non-scaling-stroke" opacity=".18"/></svg>' +
+                 '<span class="st-slot-n">' + b.note + '</span>' +
+               '</div></div>';
+        break;
+    }
+  });
+
+  return { html: out, toc: toc };
+}
+
+/* Marks the chapter being read and runs the clips that are on screen.
+   Both are recomputed from positions on every callback rather than trusted
+   from the entry that fired: a jump from the contents rail can cross several
+   chapters at once, and the head that reports is not necessarily the one now
+   under the nav. IntersectionObserver rather than a scroll handler, so this
+   is indifferent to the momentum scroller driving the page. */
+function stSync() {
+  const storyEl = document.getElementById('detail-story');
+  if (!storyEl || !storyEl.classList.contains('is-on')) return;
+
+  const heads = storyEl.querySelectorAll('.st-ch');
+  let active = '';
+  heads.forEach(h => { if (h.getBoundingClientRect().top <= 140) active = h.id; });
+  if (!active && heads.length) active = heads[0].id;
+  document.querySelectorAll('#detail-contents button')
+    .forEach(b => b.classList.toggle('on', b.dataset.target === active));
+
+  // preload="none" means a clip is only fetched once it is asked to play.
+  // Nine of them come to ~6 MB, so this is the difference between loading
+  // the page and loading the whole reel.
+  if (prefersReducedMotion) return;
+  const vh = window.innerHeight || 0;
+  storyEl.querySelectorAll('video[data-st-vid]').forEach(v => {
+    const b = v.getBoundingClientRect();
+    const on = b.bottom > -140 && b.top < vh + 140;
+    if (on && v.paused) { const r = v.play(); if (r && r.catch) r.catch(() => {}); }
+    else if (!on && !v.paused) { v.pause(); }
+  });
+}
+
+function stWatch(root) {
+  if (stObs) { stObs.disconnect(); stObs = null; }
+  stObs = new IntersectionObserver(stSync, { rootMargin: '160px 0px', threshold: 0 });
+  root.querySelectorAll('.st-ch, video[data-st-vid]').forEach(el => stObs.observe(el));
+  stSync();
+}
+
+/* Hand the jump to the momentum scroller rather than fighting it: setting
+   ssTarget lets the page glide there on its own easing. Without the scroller
+   (touch, reduced motion) it is a plain jump, resynced so the loop does not
+   later snap back to a stale position. */
+function stGoTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const y = Math.max(0, window.scrollY + el.getBoundingClientRect().top - 96);
+  if (ssEnabled && !prefersReducedMotion) {
+    ssTarget = Math.min(ssMax(), y);
+    ssKick();
+  } else {
+    window.scrollTo(0, y);
+    if (typeof syncSmoothScroll === 'function') syncSmoothScroll();
+  }
+}
+
 /* ═══════════════════════════════════════
    PROJECT DETAIL
 ═══════════════════════════════════════ */
-function openProject(idx) {
+/* Which project the detail page is currently showing. It rides in the hash
+   so a reload, a bookmark or a shared link lands back on the same case study
+   rather than on the empty template. */
+let currentProject = null;
+
+function openProject(idx, options = {}) {
   const p = PROJECTS[idx];
+  if (!p) return;
+  currentProject = idx;
 
   // Hero
   const hero = document.getElementById('detail-hero');
@@ -1930,24 +2434,59 @@ function openProject(idx) {
   // Title
   document.getElementById('detail-title').textContent = p.title;
 
-  // Body
-  document.getElementById('detail-body').innerHTML = p.body;
+  // Body, gallery and story
+  // Two templates share the page. A project carrying `story` gets the
+  // long-form render; everything else keeps the original body + gallery,
+  // which is what the minor projects are on.
+  const body = document.getElementById('detail-body');
+  const gal = document.getElementById('detail-gallery');
+  const storyEl = document.getElementById('detail-story');
+  const tocEl = document.getElementById('detail-contents');
+  const tocCard = document.getElementById('detail-contents-card');
+  const sidebar = document.getElementById('detail-sidebar');
+  const isStory = Array.isArray(p.story) && p.story.length > 0;
 
-  // Gallery
-  // Clips play on sight rather than on click, so the gallery reads as a
-  // sequence of moving stills. Under reduced motion they become ordinary
-  // players the visitor starts themselves.
-  const galVid = prefersReducedMotion
-    ? 'controls preload="metadata"'
-    : 'autoplay loop playsinline preload="metadata"';
-  document.getElementById('detail-gallery').innerHTML =
-    p.gallery.map(g =>
-      /\.mp4$/i.test(g)
-        ? `<div class="gal-cell is-media"><video src="${g}" ${galVid} muted></video></div>`
-      : /\.(png|jpe?g|gif|webp|svg)$/i.test(g)
-        ? `<div class="gal-cell is-media"><img src="${g}" alt="" loading="lazy" decoding="async"></div>`
-        : `<div class="gal-cell">${g}</div>`
+  body.classList.toggle('is-off', isStory);
+  gal.classList.toggle('is-off', isStory);
+  storyEl.classList.toggle('is-on', isStory);
+  tocCard.classList.toggle('is-off', !isStory);
+  sidebar.classList.toggle('is-sticky', isStory);
+
+  if (isStory) {
+    const built = renderStory(p.story);
+    storyEl.innerHTML = built.html;
+    tocEl.innerHTML = built.toc.map(t =>
+      `<button type="button" data-target="${t.id}" onclick="stGoTo('${t.id}')">` +
+        `<span class="st-toc-n">${t.n}</span><span>${t.short}</span></button>`
     ).join('');
+    body.innerHTML = '';
+    gal.innerHTML = '';
+    stWatch(storyEl);
+    // openProject() runs before navigate() reveals the section, so the first
+    // observation lands on a display:none subtree. One pass after the sweep
+    // has finished establishes the real state.
+    setTimeout(stSync, 900);
+  } else {
+    if (stObs) { stObs.disconnect(); stObs = null; }
+    storyEl.innerHTML = '';
+    tocEl.innerHTML = '';
+    body.innerHTML = p.body;
+
+    // Clips play on sight rather than on click, so the gallery reads as a
+    // sequence of moving stills. Under reduced motion they become ordinary
+    // players the visitor starts themselves.
+    const galVid = prefersReducedMotion
+      ? 'controls preload="metadata"'
+      : 'autoplay loop playsinline preload="metadata"';
+    gal.innerHTML =
+      p.gallery.map(g =>
+        /\.mp4$/i.test(g)
+          ? `<div class="gal-cell is-media"><video src="${g}" ${galVid} muted></video></div>`
+        : /\.(png|jpe?g|gif|webp|svg)$/i.test(g)
+          ? `<div class="gal-cell is-media"><img src="${g}" alt="" loading="lazy" decoding="async"></div>`
+          : `<div class="gal-cell">${g}</div>`
+      ).join('');
+  }
 
   // Meta
   document.getElementById('detail-meta').innerHTML =
@@ -1958,7 +2497,7 @@ function openProject(idx) {
     p.tags.map(t => `<span class="sidebar-tag">${t}</span>`).join('');
 
   // Navigate
-  navigate('project-detail');
+  navigate('project-detail', options);
 }
 
 /* ═══════════════════════════════════════
@@ -2434,7 +2973,21 @@ function syncSmoothScroll() {
 function onSsWheel(e) {
   if (e.ctrlKey) return;                        // pinch-zoom
   const t = e.target;                           // not always an Element
-  if (t && typeof t.closest === 'function' && t.closest('textarea')) return;
+  if (t && typeof t.closest === 'function') {
+    if (t.closest('textarea')) return;
+    // A pane with its own scrollbar keeps its wheel events. This handler
+    // preventDefaults every wheel on the page, which otherwise leaves an
+    // inner list (the case-study contents rail) scrollable only by dragging
+    // its bar. Handed back only while that pane still has somewhere to go,
+    // so at either end the page takes over again and nothing traps the
+    // scroll.
+    const pane = t.closest('[data-ss-pane]');
+    if (pane && pane.scrollHeight > pane.clientHeight + 1) {
+      const atTop = pane.scrollTop <= 0;
+      const atEnd = pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 1;
+      if (!(e.deltaY < 0 ? atTop : atEnd)) return;
+    }
+  }
   e.preventDefault();
   // deltaMode: 0 = px, 1 = lines, 2 = pages
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;

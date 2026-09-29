@@ -44,6 +44,10 @@ A hash-routed SPA with no router library. Every `<section>` is a page; exactly o
 `navigate()` plays the three-bar sweep and calls `applySection()` at 730 ms. `routeFromHash()`
 runs on load and `hashchange`.
 
+The detail page carries its project in the hash — **`#project-detail/<idx>`** — so a reload or
+a shared link restores the case study. A bare `#project-detail` has nothing to fill the
+template with and falls back to `#projects`.
+
 ### Territories
 
 Colour is applied as **territories** — full-bleed panels carrying `data-territory="ink"` or
@@ -90,6 +94,21 @@ The numbers are not in the markup. Each mark is an empty `<span class="spec-mark
 data-section="Name">`, and `numberSections()` walks `#home [data-section]` in DOM order filling
 in `Name · NN`. Insert, remove or reorder a panel and the rest renumber themselves.
 
+### Case-study pages
+
+A `PROJECTS` entry carrying a **`story`** array renders long-form on the detail page —
+numbered chapters, captioned figures, a labelled operation grid, a symptom/fix log and
+reserved `slot` placeholders. Entries without one keep the short body + gallery template.
+
+**Every major project uses the case study; minor projects stay on the short template;
+Formula Student is exempt and gets a bespoke layout of its own.** Wheel Hub CNC Machining
+is the reference implementation. Before writing a new one, read the README's *Case studies:
+the standard for major projects* — it sets the chapter arc, the voice and the layout
+rhythm, not just the block vocabulary.
+
+`stSync()` drives both the contents rail and the clips, recomputing from positions on each
+IntersectionObserver callback rather than trusting the entry that fired.
+
 ## Invariants
 
 - **`overflow:clip`, never `overflow:hidden`** on panels. `hidden` creates a scroll container
@@ -110,6 +129,16 @@ in `Name · NN`. Insert, remove or reorder a panel and the rest renumber themsel
   highlight. Move things with `top` instead.
 - **Text fitting must wait for fonts.** `layoutCylinder()` measures rendered text width and
   re-runs on `document.fonts.ready`; fallback metrics oversize by ~13%.
+- **Never use a bare `<nav>` outside the site header.** The header is styled through an
+  element selector — `nav{position:fixed;top:0;left:0;right:0;height:68px}` — so any other
+  `<nav>` inherits the whole bar and pins itself to the top-left of the viewport, leaving
+  the flow and collapsing its parent. This already happened to the case-study contents
+  rail. Use `<div role="navigation">`. `nav` and `section` are the only bare element
+  selectors in the stylesheet.
+- **On a story project, `gallery` is read only by the home showcase.** `SHOWCASE_ROWS`
+  references `PROJECTS[n].gallery` directly and `pxGroup()` has no video branch, so an
+  `.mp4` left in that array renders on the home page as a tile labelled with its own file
+  path. Stills go in `gallery`, clips go in `story`.
 
 ## Editing this file safely
 

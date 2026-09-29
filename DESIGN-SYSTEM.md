@@ -338,10 +338,17 @@ that dies below 16px.
 
 ### Photography
 
-Portraits and process photos are **`grayscale(1) contrast(1.06)` behind a `1px`
-`--rule-strong` keyline**, no radius, `object-fit:cover`. Colour photography is reserved
-for project renders, where the render's own colour is the content. Captions sit beneath in
-mono, split left/right across the image's measure.
+Photographs sit behind a `1px` `--rule-strong` keyline, no radius, `object-fit:cover`.
+Captions sit beneath in mono, split left/right across the image's measure.
+
+**Photography is in colour.** Renders, process photography, project figures: the colour is
+the content. A three-colour palette governs the interface, not the pictures inside it, and
+a photograph should never be graded merely to make it agree with the palette.
+
+> **The one exception is the portrait on the home hero**, which is `grayscale(1)
+> contrast(1.06)`. It sits directly beside the display setting, where a full-colour face
+> pulls against the type. Nothing else on the site is graded, and a new photograph should
+> not be unless it is that portrait.
 
 ### Starter template
 
