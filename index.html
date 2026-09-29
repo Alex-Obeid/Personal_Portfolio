@@ -2034,6 +2034,32 @@ let ignoreNextHashChange = false;
 let isPageTransitioning = false;
 let queuedTarget = null;
 let queuedOptions = null;
+let pendingFadeSection = null;
+
+/* Sweep timing, derived from the geometry rather than guessed at.
+
+   Each layer is `width:130%` sitting at `left:-130%` and animates
+   `translateX(0 -> 230%)` over 900ms. A translateX percentage resolves
+   against the element's OWN width, so the travel is 2.30 x 1.30 = 2.99
+   viewports. A layer covers the viewport from the moment its right edge
+   passes 100% (local t = 301ms) until its left edge passes 0 (local t =
+   391ms), and with the three staggered 140ms apart the union is opaque from
+   301ms to 671ms.
+
+   The swap used to be at 730ms, described as "when the last layer fully
+   covers the viewport". It is 60ms after the union OPENS: at 730ms the
+   leftmost 19.5% of the screen is already showing the outgoing page, so the
+   swap landed in plain sight and read as a stutter.
+
+   SWEEP_SWAP now sits early inside the opaque window. The incoming section
+   is displayed, laid out, and starts fetching its images with ~270ms of
+   cover still to run, which is where that work belongs. SWEEP_REVEAL fires
+   the entrance animation just before the left edge opens, so the fade plays
+   on screen instead of being spent behind the bars. */
+const SWEEP_SWAP = 380;    // inside the opaque window (301-671)
+const SWEEP_REVEAL = 620;  // just before the cover opens at 671, with room for
+                           // setTimeout drift (measured ~+20ms)
+const SWEEP_END = 1180;    // bars gone, lock released
 
 let navCloseTimeout = null;
 function setNavOpen(isOpen) {
@@ -2069,10 +2095,19 @@ function applySection(target, options = {}) {
   sec.classList.add('active');
   const link = document.querySelector(`[data-target="${resolvedTarget}"]`);
   if (link) link.classList.add('active');
+  // The entrance is pinned off first either way. With `holdFade` it stays off
+  // until SWEEP_REVEAL, so the section can lay out under the cover without
+  // spending its animation there; otherwise it restarts immediately, which is
+  // what every non-animated caller (routeFromHash, reduced motion) wants.
   const fadeEls = sec.querySelectorAll('.fade-in');
   fadeEls.forEach(el => { el.style.animation = 'none'; });
-  void sec.offsetHeight;
-  fadeEls.forEach(el => { el.style.animation = ''; });
+  if (options.holdFade) {
+    pendingFadeSection = sec;
+  } else {
+    pendingFadeSection = null;
+    void sec.offsetHeight;
+    fadeEls.forEach(el => { el.style.animation = ''; });
+  }
   if (options.updateHash !== false) {
     // The detail page carries the project index, so the hash identifies what
     // is on screen rather than just which section is.
@@ -2098,6 +2133,16 @@ function applySection(target, options = {}) {
   if (resolvedTarget === 'home' && typeof layoutParallax === 'function') { layoutParallax(); }
 }
 
+/* Releases an entrance held back by `holdFade`. Safe to call spuriously:
+   without a pending section it does nothing. */
+function playPendingFade() {
+  const sec = pendingFadeSection;
+  pendingFadeSection = null;
+  if (!sec) return;
+  void sec.offsetHeight;
+  sec.querySelectorAll('.fade-in').forEach(el => { el.style.animation = ''; });
+}
+
 function navigate(target, options = {}) {
   const animate = options.animate !== false;
   if (!animate || prefersReducedMotion || !pageSweep) {
@@ -2116,9 +2161,14 @@ function navigate(target, options = {}) {
   void pageSweep.offsetWidth;
   pageSweep.classList.add('is-active');
 
+  // Swap behind the bars, so the new section is laid out and fetching while
+  // they are still opaque.
   setTimeout(() => {
-    applySection(target, options);
-  }, 730);
+    applySection(target, Object.assign({}, options, { holdFade: true }));
+  }, SWEEP_SWAP);
+
+  // Then let it animate in as the cover opens.
+  setTimeout(playPendingFade, SWEEP_REVEAL);
 
   setTimeout(() => {
     pageSweep.classList.remove('is-active');
@@ -2130,7 +2180,7 @@ function navigate(target, options = {}) {
       queuedOptions = null;
       navigate(nextTarget, nextOptions);
     }
-  }, 1180);
+  }, SWEEP_END);
 }
 
 if (startupIntro) {

@@ -236,7 +236,25 @@ A single-page app with no router library. Every `<section>` is a page; exactly o
 
 | Function | Does |
 | --- | --- |
-| `navigate(target)` | Plays the three-bar sweep, calls `applySection()` at **730 ms** — when the last layer fully covers the viewport. Sweep is `900 ms` linear per layer, staggered `140 ms`; lock releases at `1180 ms`. |
+| `navigate(target)` | Plays the three-bar sweep. Swaps the section at `SWEEP_SWAP` **380 ms**, releases the entrance at `SWEEP_REVEAL` **620 ms**, drops the bars and the lock at `SWEEP_END` **1180 ms**. Sweep is `900 ms` linear per layer, staggered `140 ms`. |
+
+> [!IMPORTANT]
+> **The sweep is only opaque between 301 ms and 671 ms, and the swap has to happen inside
+> that window.** Each layer is `width:130%` at `left:-130%` animating `translateX(0 -> 230%)`,
+> and a `translateX` percentage resolves against the element's *own* width, so the travel is
+> `2.30 x 1.30 = 2.99` viewports. A layer covers the screen from the moment its right edge
+> passes 100% (local `301 ms`) until its left edge passes 0 (local `391 ms`); staggered
+> `140 ms` apart, the union of the three is opaque from `301 ms` to `671 ms`.
+>
+> The swap used to be at `730 ms`, documented here as "when the last layer fully covers the
+> viewport". That was wrong by 60 ms in the worst direction: at `730 ms` the leftmost
+> **19.5%** of the screen is already uncovered, so the swap landed in plain sight and read
+> as a stutter.
+>
+> It now runs at `380 ms`, early inside the opaque window, so the incoming section is
+> displayed, laid out and fetching its images with ~270 ms of cover still to run. The
+> entrance is held back separately (`holdFade` / `playPendingFade`) until `620 ms`, so the
+> `.fade-in` plays as the cover opens instead of being spent behind it.
 | `applySection(target)` | Swaps `.active`, restarts `.fade-in`, updates the hash, closes the mobile menu, resets scroll and the momentum scroller. |
 | `routeFromHash()` | Runs on load and `hashchange`; unknown hashes fall back to `home`. |
 

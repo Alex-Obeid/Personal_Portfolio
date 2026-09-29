@@ -41,7 +41,11 @@ A hash-routed SPA with no router library. Every `<section>` is a page; exactly o
 `.active`, the rest are `display:none`. Sections: `home`, `projects`, `project-detail`,
 `contact`, `cv`, `easter`.
 
-`navigate()` plays the three-bar sweep and calls `applySection()` at 730 ms. `routeFromHash()`
+`navigate()` plays the three-bar sweep, swaps the section at `SWEEP_SWAP` (380 ms) and
+releases the entrance at `SWEEP_REVEAL` (620 ms). **The sweep is only opaque from 301 ms to
+671 ms**, so the swap must stay inside that window; it was at 730 ms, which is 60 ms after
+the cover opens, and the outgoing page was visible down the left fifth of the screen when
+the swap landed. `routeFromHash()`
 runs on load and `hashchange`.
 
 The detail page carries its project in the hash — **`#project-detail/<idx>`** — so a reload or
