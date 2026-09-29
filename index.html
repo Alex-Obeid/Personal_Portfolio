@@ -869,7 +869,9 @@
        background:url(...) center/cover, the way the Planetary Gearbox card
        does — until then the flat accent block is the artwork. */
     .proj-banner .brick-visual{
-      height:clamp(210px,30vw,430px);
+      aspect-ratio:3/1;
+      min-height:210px;   /* phone: 3:1 would be a ~110px sliver, so cover zooms instead */
+      max-height:560px;   /* wide monitor: stop the band growing without bound */
       align-items:flex-end;justify-content:flex-start;
     }
     /* the <button>'s phrasing-content children need blockifying */

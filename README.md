@@ -591,10 +591,21 @@ Student), then Main Projects and Minor Projects as masonry. The banner is a
 border, the accent bar that wipes in, the flip to accent on hover and to fg on press, and
 every `.brick-*` child rule — comes for free, and only overrides the layout and the type
 scale. The picture leads, full width across the top, with the copy beneath it; the visual
-is sized by `height:clamp(210px,30vw,430px)` rather than an aspect ratio, so on a phone it
-stays a band instead of collapsing to a 130px sliver. There is no photo yet — the flat
-accent block is the artwork until one exists, and it takes an inline
-`background:url(...) center/cover` the way the Planetary Gearbox card does. Unlike the masonry cards it is a
+is **a fixed `aspect-ratio:3/1`**, floored at `min-height:210px` and capped at
+`max-height:560px`. The ratio is exact from roughly 700px to 1780px of viewport, which
+covers every laptop, so a cover image authored at 3:1 lands with no crop at all. Below the
+floor, on a phone, the box goes wider than 3:1 and `background-size:cover` zooms in instead
+of collapsing the band to a ~110px sliver; above the cap, on a wide monitor, it crops top
+and bottom again rather than growing without bound.
+
+> It was `height:clamp(210px,30vw,430px)` until the render landed. That tracked the
+> viewport to 1433px and then capped, so the band kept widening: 3.07 at 1280 through 4.23
+> at 1920 to 5.72 at 2560. No single image could be authored to fit it.
+
+The cover is an inline `background:url(...) center/cover` on `.brick-visual`, the way the
+Planetary Gearbox card does it. The colour class is **`cb`, not `cc`**: with a photograph
+over the whole block the class only decides the colour of the watermark, kicker and corner
+mark, and `cc` makes those ink, which vanishes on a dark render. Unlike the masonry cards it is a
 real `<button>`, so its children are `<span>`s — a button may only contain phrasing
 content, and `.proj-banner` blockifies the ones that need it.
 
