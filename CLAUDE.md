@@ -39,6 +39,7 @@ comments. Hand edits there are silently discarded.
 
 A hash-routed SPA with no router library. Every `<section>` is a page; exactly one carries
 `.active`, the rest are `display:none`. Sections: `home`, `projects`, `project-detail`,
+`formula-student`,
 `contact`, `cv`, `easter`.
 
 `navigate()` plays the three-bar sweep, swaps the section at `SWEEP_SWAP` (380 ms) and
@@ -105,13 +106,33 @@ numbered chapters, captioned figures, a labelled operation grid, a symptom/fix l
 reserved `slot` placeholders. Entries without one keep the short body + gallery template.
 
 **Every major project uses the case study; minor projects stay on the short template;
-Formula Student is exempt and gets a bespoke layout of its own.** Wheel Hub CNC Machining
+Formula Student has its own programme section.** Wheel Hub CNC Machining
 is the reference implementation. Before writing a new one, read the README's *Case studies:
 the standard for major projects* — it sets the chapter arc, the voice and the layout
 rhythm, not just the block vocabulary.
 
 `stSync()` drives both the contents rail and the clips, recomputing from positions on each
 IntersectionObserver callback rather than trusting the entry that fired.
+
+### Programme sections
+
+**Formula Student is a programme, not a project**: multi-year, several sub-projects,
+ongoing. It is its own `<section id="formula-student">` rather than a `project-detail`
+render, because that template is built around one hero and one body. The spotlight banner
+on `#projects` navigates there instead of calling `openProject()`.
+
+Seasons are full-bleed `.terr` panels and alternate ground (01 ink, 02 paper), so the
+division uses the territory system rather than invented chrome. Sub-projects inside a
+season are ordinary `.proj-brick` cards in a fixed `.fs-grid`, so the whole inversion
+contract comes for free, and each is a real `PROJECTS` entry so it opens the normal detail
+page. They deliberately have **no card on `#projects`** — listing them twice would bury the
+rest of the work.
+
+A sub-project entry carries **`parent:'formula-student'`**, which points the detail page's
+back button at the programme instead of the projects list. It lives on the entry rather
+than being passed into `openProject()` so that a reload straight onto `#project-detail/<n>`
+still comes back to the right place. `RETURN_LABELS` maps the parent id to the button's
+wording.
 
 ## Invariants
 

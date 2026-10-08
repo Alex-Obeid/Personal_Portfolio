@@ -232,6 +232,7 @@ redundant. `applySection()` resolves `[data-target="home"]` to the mark now, and
 
 A single-page app with no router library. Every `<section>` is a page; exactly one carries
 `.active`, the rest are `display:none`. Sections: `home`, `projects`, `project-detail`,
+`formula-student`,
 `contact`, `cv`, `easter`.
 
 | Function | Does |
@@ -649,7 +650,7 @@ content, and `.proj-banner` blockifies the ones that need it.
 >
 > | Card badge | Project | Call |
 > | :-: | --- | :-: |
-> | `01` | Formula Student (spotlight banner) | `openProject(3)` |
+> | `01` | Formula Student (spotlight banner) | `navigate('formula-student')` |
 > | `02` | Wheel Hub CNC Machining | `openProject(1)` |
 > | `03` | Generic SUV CFD | `openProject(2)` |
 > | `04` | Planetary Gearbox | `openProject(0)` |
@@ -701,6 +702,36 @@ Masonry is CSS `columns: 3`, dropping to 2 at 1000px and 1 at 580px.
 To add a project to the **home gallery** instead, add it to `SHOWCASE_ROWS` — that list is
 separate on purpose.
 
+### Programme sections
+
+**Formula Student is a programme, not a project**, so it is its own
+`<section id="formula-student">` and the spotlight banner navigates there rather than
+opening a detail page. Use this shape for anything multi-year with sub-projects under it.
+
+| Layer | Is | Why |
+| --- | --- | --- |
+| Programme | The section | Multi-year, ongoing, several sub-projects. One identity, one door |
+| Season | A full-bleed `.terr` panel | An FS car is season-bound, so time is the primary axis. Grounds alternate (01 ink, 02 paper): rhythm, not category |
+| Sub-project | A `.proj-brick` in `.fs-grid` | A real `PROJECTS` entry, so it opens the normal detail page and can graduate to a `story` |
+
+A season adds by appending a panel; nothing renumbers. A sub-project adds by appending to
+`PROJECTS` and dropping a brick in the season's grid.
+
+Three things that matter:
+
+- **Sub-projects get `parent:'formula-student'`.** It points the detail page's back button
+  at the programme instead of the projects list. It is on the entry rather than passed into
+  `openProject()`, so a reload straight onto `#project-detail/<n>` still returns correctly.
+  `RETURN_LABELS` maps the parent id to the wording.
+- **They have no card on `#projects`,** on purpose. They are reached through the season
+  panels; listing them twice would bury the standalone work on a page meant to show range.
+- **Each season states `MY SCOPE` explicitly.** This is the failure mode of every team
+  project in a portfolio: a reader who cannot tell what you personally did will assume the
+  least. The mono line under the season head is not decoration.
+
+`.fs-grid` is a fixed grid, not `.masonry`: three equal siblings read as a set, and CSS
+columns would order them down-then-across.
+
 ### Case studies: the standard for major projects
 
 **Every major project from here on is built this way.** Wheel Hub CNC Machining is the
@@ -712,7 +743,7 @@ gallery; everything without one keeps the short template.
 | --- | --- | --- |
 | **Major** | Case study (`story`) | The work has a story to walk through: constraints, decisions, what broke, and what changed because of it |
 | **Minor** | Short (`body` + `gallery`) | Two paragraphs and a few photographs. A blog-length page would be padding |
-| **Formula Student** | Neither | Gets a bespoke layout of its own. Do not fold it into this template |
+| **Formula Student** | Neither | Has its own programme section, `#formula-student`. Do not fold it into this template |
 
 #### The arc
 

@@ -1095,6 +1095,46 @@
       .detail-sidebar.is-sticky .st-toc{overflow-y:auto;min-height:0;scrollbar-width:thin;}
     }
 
+    /* ══ FORMULA STUDENT ══
+       A programme rather than a project, so it is its own section instead of
+       a project-detail render. The head mirrors the detail page, because
+       that is the shape the visitor has just come from; the seasons below
+       are full-bleed .terr panels and supply their own padding. */
+    #formula-student{display:none;}
+    #formula-student.active{display:block;padding:0;}
+
+    .fs-head{padding:120px 48px 76px;}
+    @media(max-width:768px){.fs-head{padding:92px 20px 56px;}}
+
+    .fs-lede{font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.62;color:var(--fg);max-width:70ch;margin-bottom:36px;}
+
+    /* Programme facts, hairline divided. */
+    .fs-spec{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule-strong);}
+    @media(max-width:760px){.fs-spec{grid-template-columns:repeat(2,1fr);}}
+    .fs-spec > div{padding:13px 18px 14px 0;border-right:1px solid var(--rule);}
+    .fs-spec > div:last-child{border-right:0;padding-right:0;}
+    .fs-spec-k{display:block;font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);margin-bottom:8px;}
+    .fs-spec-v{display:block;font-family:'Archivo Black',sans-serif;font-size:.95rem;letter-spacing:-.02em;text-transform:uppercase;color:var(--fg);line-height:1.15;}
+
+    /* Season head. The index line carries the status chip, so the state of a
+       season is readable without entering it. */
+    .fs-season-n{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:13px;}
+    .fs-status{border:1px solid currentColor;padding:4px 9px;line-height:1;}
+    .fs-season-t{font-family:'Archivo Black',sans-serif;font-size:clamp(1.7rem,4vw,2.9rem);line-height:.98;letter-spacing:-.035em;text-transform:uppercase;color:var(--fg);margin-bottom:14px;}
+    .fs-season-d{font-size:.95rem;line-height:1.7;color:var(--fg-2);max-width:66ch;margin-bottom:22px;}
+
+    /* The one line that keeps a team project honest: what was mine. */
+    .fs-scope{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--fg-2);line-height:1.7;border-left:1px solid var(--accent);padding-left:14px;margin-bottom:32px;max-width:62ch;}
+    .fs-scope strong{color:var(--fg);font-weight:400;}
+
+    /* Sub-projects. A fixed grid rather than .masonry: three equal siblings
+       read as a set, and CSS columns would order them down-then-across. */
+    .fs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start;}
+    @media(max-width:1040px){.fs-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:620px){.fs-grid{grid-template-columns:1fr;}}
+    .fs-grid .proj-brick{margin-bottom:0;}
+    .fs-sub-label{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);border-top:1px solid var(--rule-strong);padding-top:10px;margin-bottom:14px;display:flex;justify-content:space-between;gap:16px;}
+
     /* CONTACT */
     .contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;max-width:900px;}
     .contact-info p{font-size:1rem;line-height:1.7;color:var(--fg-2);margin-bottom:30px;}
@@ -1506,7 +1546,7 @@
     <!-- A real <button>, not the <div onclick> the masonry cards still use, so
          it is keyboard-reachable and announced as interactive. Children are
          <span>s because a <button> may only contain phrasing content. -->
-    <button class="proj-brick proj-banner cb" type="button" data-proj="3" onclick="openProject(3)">
+    <button class="proj-brick proj-banner cb" type="button" onclick="navigate('formula-student')">
       <span class="brick-visual banner-visual" style="background:url('images/formula-student/full-assembly.png') center/cover no-repeat;">
         <span class="brick-wm">01</span>
         <span class="banner-kicker">Motorsport · Vehicle Dynamics</span>
@@ -1520,7 +1560,7 @@
         <span class="brick-desc">A season-long competition car covering vehicle dynamics, chassis and suspension design, aerodynamics and manufacturing, built to a rules package and a calendar that force real engineering trade-offs.</span>
         <span class="banner-foot">
           <span class="brick-state">Project State: Ongoing</span>
-          <span class="brick-cta">Open Project <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          <span class="brick-cta">Open Programme <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
         </span>
       </span>
     </button>
@@ -1618,9 +1658,9 @@
 
 <!-- PROJECT DETAIL PAGE -->
 <section id="project-detail">
-  <button class="detail-back" onclick="navigate('projects')">
+  <button class="detail-back" onclick="navigate(detailReturn)">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-    Back to Projects
+    <span id="detail-back-label">Back to Projects</span>
   </button>
 
   <div class="detail-hero" id="detail-hero">
@@ -1651,6 +1691,123 @@
         <div class="st-toc" id="detail-contents" role="navigation" aria-label="Chapter contents" data-ss-pane></div>
       </div>
       <button class="btn btn-primary" style="width:100%;text-align:center;margin-top:4px" onclick="navigate('contact')">Discuss This Project</button>
+    </div>
+  </div>
+</section>
+
+<!-- FORMULA STUDENT — a programme, not a project: multi-year, several
+     sub-projects, ongoing. Its own section rather than a project-detail
+     render, so the seasons can be full-bleed territories. Reached from the
+     spotlight banner on #projects. -->
+<section id="formula-student">
+  <div class="fs-head">
+    <button class="detail-back" onclick="navigate('projects')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Projects
+    </button>
+
+    <div class="detail-hero" style="background:url('images/formula-student/full-assembly.png') center/cover no-repeat;">
+      <div class="detail-hero-badge">Motorsport · Powertrain &amp; Chassis</div>
+    </div>
+
+    <h1 class="detail-title">Formula Student</h1>
+    <div class="detail-rule"></div>
+
+    <p class="fs-lede">Formula Student is a season-long competition in which a student team designs,
+      builds and races a single-seat car. LAU entered its first car in 2025–26. My work has been
+      on the powertrain and the chassis: what the engine can actually put down, the assembly that
+      delivers it, and a frame that stays rules-legal while the suspension geometry moves underneath it.</p>
+
+    <div class="fs-spec">
+      <div><span class="fs-spec-k">Team</span><span class="fs-spec-v">LAU Formula Student</span></div>
+      <div><span class="fs-spec-k">Seasons</span><span class="fs-spec-v">2025 – Present</span></div>
+      <div><span class="fs-spec-k">My Scope</span><span class="fs-spec-v">Powertrain · Chassis</span></div>
+      <div><span class="fs-spec-k">Status</span><span class="fs-spec-v">Ongoing</span></div>
+    </div>
+  </div>
+
+  <!-- Season 01 — ink ground. Seasons alternate, so a third would be paper
+       again; the ground is rhythm, not category. -->
+  <div class="terr" data-territory="ink">
+    <div class="fs-season-n">
+      <span>Season 01</span><span>2025–26</span><span class="fs-status">Built</span>
+    </div>
+    <h2 class="fs-season-t">The First Car</h2>
+    <p class="fs-season-d">The first car the university has ever entered. Everything below was designed
+      against a rules package and a season calendar, which is what makes the trade-offs real.</p>
+    <p class="fs-scope"><strong>My scope:</strong> Powertrain and chassis. Tractive force and gearing,
+      the full drivetrain assembly, and a parametric frame driven by the suspension geometry.</p>
+
+    <div class="fs-sub-label"><span>Sub-projects</span><span>03 Entries</span></div>
+    <div class="fs-grid">
+      <div class="proj-brick short" data-proj="5" onclick="openProject(5)">
+        <div class="brick-visual">
+          <span class="brick-wm">01</span>
+          <div class="brick-corner"></div>
+        </div>
+        <div class="brick-body">
+          <div class="brick-tags"><span class="brick-tag">Powertrain</span><span class="brick-tag">Gearing</span><span class="brick-tag">Analysis</span></div>
+          <div class="brick-title">Engine Tractive Force Curves</div>
+          <div class="brick-desc">What the engine can actually put to the ground, gear by gear, across the car&rsquo;s speed range. The curve is what turns an engine spec into a gearing decision.</div>
+          <div class="brick-cta">Open <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+      </div>
+
+      <div class="proj-brick short" data-proj="6" onclick="openProject(6)">
+        <div class="brick-visual">
+          <span class="brick-wm">02</span>
+          <div class="brick-corner"></div>
+        </div>
+        <div class="brick-body">
+          <div class="brick-tags"><span class="brick-tag">Powertrain</span><span class="brick-tag">CAD</span><span class="brick-tag">Assembly</span><span class="brick-tag">Drivetrain</span></div>
+          <div class="brick-title">Powertrain Assembly</div>
+          <div class="brick-desc">The drivetrain as one package: engine, sprocket kinematics, radiators, differential and axles, packaged to fit the frame and feed the cooling it needs.</div>
+          <div class="brick-cta">Open <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+      </div>
+
+      <div class="proj-brick short" data-proj="7" onclick="openProject(7)">
+        <div class="brick-visual">
+          <span class="brick-wm">03</span>
+          <div class="brick-corner"></div>
+        </div>
+        <div class="brick-body">
+          <div class="brick-tags"><span class="brick-tag">Chassis</span><span class="brick-tag">Parametric CAD</span><span class="brick-tag">Rules</span><span class="brick-tag">Suspension</span></div>
+          <div class="brick-title">Parametric Rule-Compliant Chassis</div>
+          <div class="brick-desc">A frame that rebuilds itself when the suspension geometry moves. Change a pickup point and the chassis follows, while the tube layout stays inside the rules.</div>
+          <div class="brick-cta">Open <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reserved for the season's work gallery. This is where the per-plate
+         parallax goes once the plates are large enough to carry it; see the
+         README's "Parallax, removed". -->
+    <div class="st-slot" style="margin-top:34px;max-width:none;">
+      <div class="st-slot-b ar-c">
+        <span class="st-slot-tag">Season 01 · Work Gallery</span>
+        <svg class="st-slot-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L100 100 M100 0 L0 100" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".18"/></svg>
+        <span class="st-slot-n">Photography to be added</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Season 02 — paper ground, and genuinely empty until there is something
+       to put in it. The crossed field reads as reserved rather than missing. -->
+  <div class="terr">
+    <div class="fs-season-n">
+      <span>Season 02</span><span>2026–27</span><span class="fs-status">In Progress</span>
+    </div>
+    <h2 class="fs-season-t">In Development</h2>
+    <p class="fs-season-d">The second season is underway. Sub-projects will be added here as the work
+      lands, in the same shape as Season 01.</p>
+
+    <div class="st-slot" style="max-width:none;">
+      <div class="st-slot-b ar-w">
+        <span class="st-slot-tag">Season 02 · 2026–27</span>
+        <svg class="st-slot-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L100 100 M100 0 L0 100" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".18"/></svg>
+        <span class="st-slot-n">Sub-projects to be added</span>
+      </div>
     </div>
   </div>
 </section>
@@ -2031,6 +2188,65 @@ const PROJECTS = [
       'Mill Workholding',
       'Inspection',
     ],
+  },
+  /* Formula Student sub-projects. `parent` sends the detail page's back
+     button to the programme instead of the projects list. They have no card
+     on #projects on purpose: they are reached from the season panels, and
+     listing them twice would bury the other work. Short template for now;
+     each should graduate to a `story` once there is enough to tell. */
+  {
+    num: 'FS 01',
+    badge: 'Formula Student · Powertrain',
+    parent: 'formula-student',
+    title: 'Engine Tractive Force Curves',
+    tags: ['Powertrain','Gearing','Analysis','Vehicle Performance'],
+    meta: [
+      { k:'Season', v:'2025–26' },
+      { k:'Team', v:'LAU Formula Student' },
+      { k:'Role', v:'Powertrain' },
+      { k:'Project State', v:'Built' },
+    ],
+    body: `
+      <p>Tractive force is what the engine can actually put to the ground, gear by gear, across the car's speed range. Mapping it is what turns an engine specification into a gearing decision rather than a guess.</p>
+      <p>The curves set the sprocket ratios the rest of the powertrain was then packaged around.</p>
+    `,
+    gallery: ['Tractive Effort Curves','Gear Ratio Study','Engine Data','Speed Envelope'],
+  },
+  {
+    num: 'FS 02',
+    badge: 'Formula Student · Powertrain',
+    parent: 'formula-student',
+    title: 'Powertrain Assembly',
+    tags: ['Powertrain','CAD','Assembly','Drivetrain','Cooling'],
+    meta: [
+      { k:'Season', v:'2025–26' },
+      { k:'Team', v:'LAU Formula Student' },
+      { k:'Role', v:'Powertrain' },
+      { k:'Project State', v:'Built' },
+    ],
+    body: `
+      <p>The drivetrain as one package: engine, sprocket kinematics, radiators, differential and axles. Each part is straightforward alone; the work is in making them coexist inside a frame that is also carrying a driver, a suspension and a rules package.</p>
+      <p>The assembly had to fit the chassis, feed the cooling the engine needs, and keep the driveline geometry workable through suspension travel.</p>
+    `,
+    gallery: ['Powertrain Assembly','Sprocket Kinematics','Radiator Packaging','Differential &amp; Axles'],
+  },
+  {
+    num: 'FS 03',
+    badge: 'Formula Student · Chassis',
+    parent: 'formula-student',
+    title: 'Parametric Rule-Compliant Chassis',
+    tags: ['Chassis','Parametric CAD','FS Rules','Suspension','Frame Design'],
+    meta: [
+      { k:'Season', v:'2025–26' },
+      { k:'Team', v:'LAU Formula Student' },
+      { k:'Role', v:'Chassis' },
+      { k:'Project State', v:'Built' },
+    ],
+    body: `
+      <p>A chassis model that rebuilds itself when the suspension geometry moves. Change a pickup point and the frame follows it, instead of the frame being redrawn by hand every time the geometry is revised.</p>
+      <p>The constraint that makes it interesting is that it has to stay legal while it moves: the tube layout, triangulation and clearances all remain inside the rules package through the whole parametric range.</p>
+    `,
+    gallery: ['Frame Model','Suspension Pickups','Rules Envelope','Geometry Study'],
   },
 ];
 
@@ -2486,10 +2702,22 @@ function stGoTo(id) {
    rather than on the empty template. */
 let currentProject = null;
 
+/* Where the detail page's back button goes. A sub-project opened from a
+   programme page should return there, not to the projects list. It is read
+   off the entry's `parent` rather than passed in, so a reload straight onto
+   #project-detail/<n> still comes back to the right place. */
+let detailReturn = 'projects';
+const RETURN_LABELS = {
+  'projects': 'Back to Projects',
+  'formula-student': 'Back to Formula Student',
+};
+
 function openProject(idx, options = {}) {
   const p = PROJECTS[idx];
   if (!p) return;
   currentProject = idx;
+  detailReturn = (p.parent && RETURN_LABELS[p.parent]) ? p.parent : 'projects';
+  document.getElementById('detail-back-label').textContent = RETURN_LABELS[detailReturn];
 
   // Hero
   const hero = document.getElementById('detail-hero');
