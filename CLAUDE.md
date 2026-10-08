@@ -93,6 +93,28 @@ stage would swallow vertical swipes.
 Use `getBoundingClientRect()`, never `offsetTop` — `.terr` is `position:relative`, so
 `offsetTop` is relative to the panel, not the document.
 
+### Card badges
+
+`numberProjects()` fills every `.brick-wm` in `#projects` from DOM order, the same way
+`numberSections()` does the home slivers. **The numbers in the markup are a JS-off fallback
+only** — at runtime they are overwritten, so reordering cards renumbers them and hand-editing
+a badge alone changes nothing once the script runs.
+
+It counts **every `.proj-brick`**, not only those carrying `[data-proj]`. Two kinds of card
+have no project index behind them: the spotlight banner, which navigates to a programme
+section, and an `.is-wip` card whose page does not exist yet. Keying off `[data-proj]`
+skipped both and shifted every badge after them.
+
+### Under-construction cards
+
+A `.proj-brick` marked **`.is-wip`** keeps its place on the page before its project page
+exists. It carries no `onclick` and no `data-proj`, shows the crossed-tools `.wip-icon` in
+place of a photograph, and reads `Under Construction` in the state line.
+
+The whole hover contract is gated behind `.proj-brick:not(.is-wip)`, so a card that cannot
+be opened does not invert, lift its CTA or wipe in its accent bar. Add the gate to any new
+`.proj-brick:hover` or `:active` rule, or a dead card will start pretending to be live.
+
 ### Section slivers
 
 The numbers are not in the markup. Each mark is an empty `<span class="spec-mark"

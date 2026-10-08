@@ -692,6 +692,18 @@ shows the panel ground with the `num` watermark.
 **2.** Copy an existing `.proj-brick` inside the right `.projects-group` and point its
 `onclick` at the new index.
 
+> **The badge is not yours to set.** `numberProjects()` overwrites every `.brick-wm` in
+> `#projects` from DOM order at runtime, exactly as `numberSections()` does the home
+> slivers; the number in the markup is a JS-off fallback. It counts every `.proj-brick`,
+> including the spotlight banner and any `.is-wip` card, both of which have no
+> `[data-proj]`.
+
+**Not ready to write the page yet?** Give the card **`.is-wip`** and leave off `onclick`
+and `data-proj`. It keeps its slot and its badge, shows the crossed-tools mark instead of a
+photograph, and reads `Under Construction`. The hover inversion is gated behind
+`:not(.is-wip)` so it does not pretend to open — extend that gate to any new
+`.proj-brick:hover` rule.
+
 **3.** Pick a size class — `tall` (3:4), `wide` (16:9), `sq` (1:1), `short` (4:3), `mini`
 (3:2) — and a colour class `ca`–`ch`. These are **flat panels, not gradients**: `cb/ce/ch`
 are ink, `cc/cf` are orange, the rest paper-shade. Each sets `--v-bg` and `--v-fg`, so the

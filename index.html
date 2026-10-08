@@ -540,10 +540,22 @@
     }
     .px-head{
       position:absolute;top:96px;left:48px;right:48px;z-index:3;
-      display:flex;justify-content:space-between;align-items:center;
+      display:flex;justify-content:space-between;align-items:center;gap:16px;
       color:var(--fg-2);pointer-events:none;
     }
-    .px-cta{pointer-events:auto;padding:12px 22px;font-size:.6rem;flex:none;}
+    /* The CTA fills the head row rather than sitting as a chip in the
+       corner: on a full-bleed ink panel a wide vermillion bar reads as a
+       destination. It stops flexing on a phone, where a full-width bar
+       would crowd out the sliver beside it. */
+    .px-cta{
+      pointer-events:auto;flex:1 1 auto;justify-content:center;
+      margin-left:clamp(20px,5vw,80px);
+      padding:clamp(15px,1.7vw,22px) 30px;
+      font-size:clamp(.64rem,.95vw,.82rem);letter-spacing:.2em;
+    }
+    @media(max-width:768px){
+      .px-cta{flex:0 0 auto;margin-left:14px;padding:11px 16px;font-size:.55rem;letter-spacing:.14em;}
+    }
     .px-rows{display:flex;flex-direction:column;gap:clamp(14px,2vh,26px);}
     .px-track{display:flex;align-items:center;gap:0;will-change:transform;}
     /* Row B is structurally identical to row A — it just travels the other way. */
@@ -763,15 +775,15 @@
       transition:background var(--snap),color var(--snap),border-color var(--snap);
     }
     /* Inversion: the whole card flips to the accent */
-    .proj-brick:hover,.proj-brick:focus-visible{background:var(--accent);color:var(--on-accent);border-color:var(--accent);outline:none;z-index:2;}
-    .proj-brick:active{background:var(--fg);color:var(--bg);border-color:var(--fg);}
-    .proj-brick:hover .brick-title,.proj-brick:hover .brick-desc,
-    .proj-brick:hover .brick-state,.proj-brick:hover .brick-cta{color:var(--on-accent);}
-    .proj-brick:hover .brick-tag{background:transparent;color:var(--on-accent);border-color:var(--on-accent);}
-    .proj-brick:active .brick-title,.proj-brick:active .brick-desc,
-    .proj-brick:active .brick-state,.proj-brick:active .brick-cta{color:var(--bg);}
+    .proj-brick:not(.is-wip):hover,.proj-brick:not(.is-wip):focus-visible{background:var(--accent);color:var(--on-accent);border-color:var(--accent);outline:none;z-index:2;}
+    .proj-brick:not(.is-wip):active{background:var(--fg);color:var(--bg);border-color:var(--fg);}
+    .proj-brick:not(.is-wip):hover .brick-title,.proj-brick:not(.is-wip):hover .brick-desc,
+    .proj-brick:not(.is-wip):hover .brick-state,.proj-brick:not(.is-wip):hover .brick-cta{color:var(--on-accent);}
+    .proj-brick:not(.is-wip):hover .brick-tag{background:transparent;color:var(--on-accent);border-color:var(--on-accent);}
+    .proj-brick:not(.is-wip):active .brick-title,.proj-brick:not(.is-wip):active .brick-desc,
+    .proj-brick:not(.is-wip):active .brick-state,.proj-brick:not(.is-wip):active .brick-cta{color:var(--bg);}
     .proj-brick::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s ease;z-index:3;}
-    .proj-brick:hover::before{transform:scaleX(1);background:var(--on-accent);}
+    .proj-brick:not(.is-wip):hover::before{transform:scaleX(1);background:var(--on-accent);}
 
     /* Visual fill area — flat colour panel */
     .brick-visual{
@@ -822,7 +834,7 @@
       opacity:.45;
       transition:opacity .3s,width .3s,height .3s;
     }
-    .proj-brick:hover .brick-corner{opacity:.9;width:28px;height:28px;}
+    .proj-brick:not(.is-wip):hover .brick-corner{opacity:.9;width:28px;height:28px;}
 
     /* Card text body */
     .brick-body{padding:20px 22px 22px;}
@@ -846,7 +858,18 @@
       opacity:0;transform:translateX(-5px);
       transition:opacity .22s,transform .22s,color var(--snap);
     }
-    .proj-brick:hover .brick-cta{opacity:1;transform:translateX(0);}
+    .proj-brick:not(.is-wip):hover .brick-cta{opacity:1;transform:translateX(0);}
+
+    /* Under construction: the box stays on the page so the work is visible
+       before its page exists, but it must not pretend to open. No pointer,
+       no inversion on hover, and the crossed-tools mark standing in for the
+       photograph. currentColor, so it picks up whichever territory it sits on. */
+    .proj-brick.is-wip{cursor:default;}
+    .wip-icon{
+      width:clamp(40px,26%,72px);height:auto;
+      color:var(--v-fg);opacity:.28;
+    }
+    .proj-brick.is-wip .brick-state{color:var(--fg-2);}
 
     /* ══ SPOTLIGHT BANNER ══
        One project given the full width, above the masonry. It is a .proj-brick
@@ -1111,7 +1134,7 @@
     /* Programme facts, hairline divided. */
     .fs-spec{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule-strong);}
     @media(max-width:760px){.fs-spec{grid-template-columns:repeat(2,1fr);}}
-    .fs-spec > div{padding:13px 18px 14px 0;border-right:1px solid var(--rule);}
+    .fs-spec > div{padding:24px 20px 18px 0;border-right:1px solid var(--rule);}
     .fs-spec > div:last-child{border-right:0;padding-right:0;}
     .fs-spec-k{display:block;font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);margin-bottom:8px;}
     .fs-spec-v{display:block;font-family:'Archivo Black',sans-serif;font-size:.95rem;letter-spacing:-.02em;text-transform:uppercase;color:var(--fg);line-height:1.15;}
@@ -1554,10 +1577,10 @@
       </span>
       <span class="brick-body banner-body">
         <span class="brick-tags">
-          <span class="brick-tag">Vehicle Dynamics</span><span class="brick-tag">Chassis</span><span class="brick-tag">Suspension</span><span class="brick-tag">Aerodynamics</span><span class="brick-tag">CAD</span>
+          <span class="brick-tag">Powertrain</span><span class="brick-tag">Chassis</span><span class="brick-tag">Drivetrain</span><span class="brick-tag">Parametric CAD</span>
         </span>
         <span class="brick-title banner-title">Formula Student</span>
-        <span class="brick-desc">A season-long competition car covering vehicle dynamics, chassis and suspension design, aerodynamics and manufacturing, built to a rules package and a calendar that force real engineering trade-offs.</span>
+        <span class="brick-desc">A multi-year programme, started as a two-student proof of concept with a faculty advisor. Powertrain, drivetrain packaging and a parametric chassis that stays rules-legal as the suspension geometry moves.</span>
         <span class="banner-foot">
           <span class="brick-state">Project State: Ongoing</span>
           <span class="brick-cta">Open Programme <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
@@ -1605,14 +1628,15 @@
            takes a raw array index), then add data-proj="<n>" onclick="openProject(<n>)"
            here along with the tags, description and CTA the other cards carry.
            It is a Main project, so it takes the case-study `story` template. -->
-      <div class="proj-brick sq cd">
+      <div class="proj-brick sq cd is-wip">
         <div class="brick-visual">
           <span class="brick-wm">04</span>
+          <svg class="wip-icon" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><g transform="rotate(45 24 24)"><rect x="21.5" y="16" width="5" height="27" rx="1"/><path d="M24 5a7.5 7.5 0 0 0-7 10.2h14A7.5 7.5 0 0 0 24 5zm-3.2 3.1v4.6h-1.9V8.1zm6.4 0v4.6h1.9V8.1z"/><rect x="17" y="15.2" width="14" height="3.4" rx="1"/></g><g transform="rotate(-45 24 24)"><rect x="21.5" y="16" width="5" height="27" rx="1"/><path d="M14 6h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H14l-4-5z"/></g></svg>
           <div class="brick-corner"></div>
         </div>
         <div class="brick-body">
           <div class="brick-title">Custom CNC Machine Design</div>
-          <div class="brick-state">Project State: Planned</div>
+          <div class="brick-state">Under Construction</div>
         </div>
       </div>
     </div>
@@ -1713,10 +1737,11 @@
     <h1 class="detail-title">Formula Student</h1>
     <div class="detail-rule"></div>
 
-    <p class="fs-lede">Formula Student is a season-long competition in which a student team designs,
-      builds and races a single-seat car. LAU entered its first car in 2025–26. My work has been
-      on the powertrain and the chassis: what the engine can actually put down, the assembly that
-      delivers it, and a frame that stays rules-legal while the suspension geometry moves underneath it.</p>
+    <p class="fs-lede">Formula Student is a competition in which a student team designs, builds and
+      races a single-seat car. This started in 2025–26 as a proof of concept: two students and a
+      faculty advisor, working out whether the thing was buildable at all. My side of it is the
+      powertrain and the chassis – what the engine can actually put down, the assembly that delivers
+      it, and a frame that stays rules-legal while the suspension geometry moves underneath it.</p>
 
     <div class="fs-spec">
       <div><span class="fs-spec-k">Team</span><span class="fs-spec-v">LAU Formula Student</span></div>
@@ -1730,11 +1755,13 @@
        again; the ground is rhythm, not category. -->
   <div class="terr" data-territory="ink">
     <div class="fs-season-n">
-      <span>Season 01</span><span>2025–26</span><span class="fs-status">Built</span>
+      <span>Season 01</span><span>2025–26</span>
     </div>
-    <h2 class="fs-season-t">The First Car</h2>
-    <p class="fs-season-d">The first car the university has ever entered. Everything below was designed
-      against a rules package and a season calendar, which is what makes the trade-offs real.</p>
+    <h2 class="fs-season-t">The Prototype</h2>
+    <p class="fs-season-d">Not a competition entry: a proof of concept run by two students and a faculty
+      advisor, to find out what a car from here would actually take. Everything below was designed against
+      the real rules package, so the constraints are the ones a full team would inherit. It was something
+      to start from.</p>
     <p class="fs-scope"><strong>My scope:</strong> Powertrain and chassis. Tractive force and gearing,
       the full drivetrain assembly, and a parametric frame driven by the suspension geometry.</p>
 
@@ -2204,7 +2231,7 @@ const PROJECTS = [
       { k:'Season', v:'2025–26' },
       { k:'Team', v:'LAU Formula Student' },
       { k:'Role', v:'Powertrain' },
-      { k:'Project State', v:'Built' },
+      { k:'Project State', v:'Proof of Concept' },
     ],
     body: `
       <p>Tractive force is what the engine can actually put to the ground, gear by gear, across the car's speed range. Mapping it is what turns an engine specification into a gearing decision rather than a guess.</p>
@@ -2222,7 +2249,7 @@ const PROJECTS = [
       { k:'Season', v:'2025–26' },
       { k:'Team', v:'LAU Formula Student' },
       { k:'Role', v:'Powertrain' },
-      { k:'Project State', v:'Built' },
+      { k:'Project State', v:'Proof of Concept' },
     ],
     body: `
       <p>The drivetrain as one package: engine, sprocket kinematics, radiators, differential and axles. Each part is straightforward alone; the work is in making them coexist inside a frame that is also carrying a driver, a suspension and a rules package.</p>
@@ -2240,7 +2267,7 @@ const PROJECTS = [
       { k:'Season', v:'2025–26' },
       { k:'Team', v:'LAU Formula Student' },
       { k:'Role', v:'Chassis' },
-      { k:'Project State', v:'Built' },
+      { k:'Project State', v:'Proof of Concept' },
     ],
     body: `
       <p>A chassis model that rebuilds itself when the suspension geometry moves. Change a pickup point and the frame follows it, instead of the frame being redrawn by hand every time the geometry is revised.</p>
@@ -3380,14 +3407,17 @@ if (gfxScrollEls.length) {
 /* Badges read down the page — top to bottom, left to right — not in array
    order, so they are filled in from the DOM the way numberSections() does for
    the slivers. Insert or reorder a card and the rest renumber themselves. The
-   values in the markup are the same numbers, kept only for JS-off. */
-const projNums = new Map();
+   values in the markup are the same numbers, kept only for JS-off.
+
+   Every .proj-brick counts, not just the ones carrying [data-proj]. Two kinds
+   of card have no project index behind them: the spotlight banner, which
+   navigates to a programme section, and an .is-wip card whose page does not
+   exist yet. Keying off [data-proj] skipped both and shifted every badge
+   after them. */
 function numberProjects(){
-  [...document.querySelectorAll('#projects [data-proj]')].forEach((el, i) => {
-    const n = String(i + 1).padStart(2, '0');
-    projNums.set(+el.dataset.proj, n);
+  [...document.querySelectorAll('#projects .proj-brick')].forEach((el, i) => {
     const wm = el.querySelector('.brick-wm');
-    if (wm) wm.textContent = n;
+    if (wm) wm.textContent = String(i + 1).padStart(2, '0');
   });
 }
 numberProjects();
