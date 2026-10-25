@@ -1304,11 +1304,17 @@
     .tt-c.is-bad{color:var(--accent);border-bottom:1px solid var(--accent);}
     .tt-c.is-extra{color:var(--accent);opacity:.5;border-bottom:1px solid var(--accent);}
 
+    /* Positioned by transform, not left/top. A transition on left/top here
+       swallowed the change outright — with the transition removed a new left
+       applies, with it present the next one never lands — and transform is
+       the cheaper property to animate besides. Height is set from the
+       character's own box in JS so the bar always matches the type. */
     .tt-caret{
-      position:absolute;top:0;left:0;width:1px;height:1.35em;
+      position:absolute;top:0;left:0;width:1px;height:1em;
       background:var(--accent);
-      transform:translateY(.36em);
-      transition:left .09s linear,top .09s linear;
+      transform:translate(0,0);
+      transition:transform .09s linear;
+      will-change:transform;
     }
     .tt-caret.is-blink{animation:ttBlink 1.06s steps(1,end) infinite;}
     @keyframes ttBlink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
@@ -3992,7 +3998,7 @@ const ttSect    = $('typing');
 
 let ttWords = [], ttTyped = [], ttIdx = 0;
 let ttDur = 30, ttLeft = 30, ttTimer = null, ttRunning = false, ttDone = false;
-let ttStarted = 0, ttKeys = 0, ttHits = 0;
+let ttStarted = 0, ttKeys = 0, ttHits = 0, ttPaused = false;
 let ttBest = 0;
 try { ttBest = parseInt(localStorage.getItem('typeBest') || '0', 10) || 0; } catch (e) { ttBest = 0; }
 
@@ -4047,39 +4053,43 @@ function ttRenderWord(wi){
   ttPlaceCaret();
 }
 
+/* Measured against the container's own rect rather than offsetLeft/Top:
+   .tt-w is not positioned, so a character's offset is already relative to
+   .tt-lines and adding the word's offset counted it twice. Rects are also
+   immune to whatever the offsetParent happens to be. */
 function ttPlaceCaret(){
   const caret = $('tt-caret');
   const word = ttLines.querySelector('[data-w="' + ttIdx + '"]');
   if (!caret || !word) return;
   const typed = ttTyped[ttIdx] || '';
   const chars = word.querySelectorAll('.tt-c');
-  let left, top;
+  const base = ttLines.getBoundingClientRect();
+  let x, y, h;
   if (typed.length < chars.length && chars[typed.length]) {
-    left = chars[typed.length].offsetLeft + word.offsetLeft;
-    top  = chars[typed.length].offsetTop + word.offsetTop;
+    const r = chars[typed.length].getBoundingClientRect();
+    x = r.left - base.left; y = r.top - base.top; h = r.height;
   } else if (chars.length) {
-    const last = chars[chars.length - 1];
-    left = last.offsetLeft + last.offsetWidth + word.offsetLeft;
-    top  = last.offsetTop + word.offsetTop;
+    const r = chars[chars.length - 1].getBoundingClientRect();
+    x = r.right - base.left; y = r.top - base.top; h = r.height;
   } else {
-    left = word.offsetLeft; top = word.offsetTop;
+    const r = word.getBoundingClientRect();
+    x = r.left - base.left; y = r.top - base.top; h = r.height;
   }
-  caret.style.left = left + 'px';
-  caret.style.top  = top + 'px';
+  if (h) caret.style.height = h.toFixed(1) + 'px';
+  caret.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
   caret.classList.toggle('is-blink', !ttRunning);
-  ttScrollLines(top);
+  ttScrollLines(y);
 }
 
 /* Scroll a whole line at a time: the active line sits at the top of the
    window once it is past the first. */
 let ttLineH = 0;
-function ttScrollLines(top){
-  if (!ttLineH) {
-    const w = ttLines.querySelector('.tt-w');
-    ttLineH = w ? w.offsetHeight : 0;
-  }
+function ttScrollLines(y){
+  /* The line box, not a word's offsetHeight: .tt-w is an inline-block, so
+     its height is the glyphs, not the 2.1 line it sits on. */
+  if (!ttLineH) ttLineH = parseFloat(getComputedStyle(ttLines).lineHeight) || 0;
   if (!ttLineH) return;
-  const line = Math.round(top / ttLineH);
+  const line = Math.max(0, Math.round(y / ttLineH));
   ttLines.style.transform = 'translateY(' + (-line * ttLineH) + 'px)';
 }
 
@@ -4097,7 +4107,8 @@ function ttHideOverlay(){ if (ttOverlay) ttOverlay.hidden = true; }
 /* Monkeytype's definitions, so the numbers mean the same thing: a word is
    five characters, wpm counts only correct ones, raw counts everything. */
 function ttStats(){
-  const mins = Math.max(1 / 60, (ttDur - ttLeft) / 60);
+  const elapsed = ttDur - ttLeft;                 // whole seconds, and pause-safe
+  const mins = Math.max(1 / 60, elapsed / 60);
   let correct = 0, all = 0;
   for (let i = 0; i <= ttIdx && i < ttWords.length; i++) {
     const typed = ttTyped[i] || '', w = ttWords[i];
@@ -4106,19 +4117,25 @@ function ttStats(){
     if (i < ttIdx) { all += 1; if (typed === w) correct += 1; }   // the space
   }
   return {
-    wpm: Math.round((correct / 5) / mins),
+    /* Before a full second has passed the rate is meaningless, and dividing
+       by the 1/60 floor reports a wild number on the first keystroke. */
+    wpm: elapsed < 1 ? 0 : Math.round((correct / 5) / mins),
     raw: Math.round((all / 5) / mins),
     acc: ttKeys ? Math.round((ttHits / ttKeys) * 100) : 100,
     correct: correct, all: all,
   };
 }
 
-function ttTick(){
-  ttLeft -= 1;
-  $('tt-time').textContent = String(Math.max(0, ttLeft));
+function ttHud(){
   const st = ttStats();
   $('tt-wpm').textContent = st.wpm;
   $('tt-acc').textContent = st.acc + '%';
+}
+
+function ttTick(){
+  ttLeft -= 1;
+  $('tt-time').textContent = String(Math.max(0, ttLeft));
+  ttHud();
   if (ttLeft <= 0) ttFinish();
 }
 
@@ -4161,7 +4178,7 @@ function ttFinish(){
 
 function resetTyping(focus){
   clearInterval(ttTimer); ttTimer = null;
-  ttRunning = false; ttDone = false;
+  ttRunning = false; ttDone = false; ttPaused = false;
   ttWords = ttBuildWords();
   ttTyped = []; ttIdx = 0; ttKeys = 0; ttHits = 0;
   ttLeft = ttDur; ttLineH = 0;
@@ -4216,7 +4233,8 @@ function ttOnInput(){
   ttCount(live);
   ttTyped[ttIdx] = live;
   ttRenderWord(ttIdx);
-  if (!ttRunning && (live.length || ttIdx > 0)) ttStart();
+  if (!ttRunning && !ttPaused && (live.length || ttIdx > 0)) ttStart();
+  ttHud();                                        // keep the readout live, not a second behind
 }
 
 /* Keypress accuracy is counted on growth only, so holding backspace to fix a
@@ -4235,12 +4253,19 @@ function ttCount(word){
 
 if (ttSect && ttInput) {
   ttInput.addEventListener('input', ttOnInput);
+  /* Losing focus has to stop the clock, not just say so: the overlay used
+     to read "Paused" while the timer kept counting down behind it. */
   ttInput.addEventListener('blur', () => {
     if (ttDone) return;
-    ttSetOverlay('Fig. 01 \u00b7 Typing', ttRunning ? 'Paused' : 'Ready',
+    if (ttRunning) { clearInterval(ttTimer); ttTimer = null; ttRunning = false; ttPaused = true; }
+    ttSetOverlay('Fig. 01 \u00b7 Typing', ttPaused ? 'Paused' : 'Ready',
                  'Click here to get back to it', true);
   });
-  ttInput.addEventListener('focus', () => { if (!ttDone) ttHideOverlay(); });
+  ttInput.addEventListener('focus', () => {
+    if (ttDone) return;
+    ttHideOverlay();
+    if (ttPaused) { ttPaused = false; ttRunning = true; ttTimer = setInterval(ttTick, 1000); ttPlaceCaret(); }
+  });
   ttStage.addEventListener('mousedown', e => {
     if (ttDone && e.target.closest('.tt-overlay')) return;
     ttInput.focus();
