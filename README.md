@@ -589,7 +589,7 @@ under `prefers-reduced-motion`.
 
 **Easter egg.** The keylined triangle at the right of the footer opens `#easter`, a Snake
 game on a 420×420 board. Fixed 130 ms timestep with interpolated rendering, WebAudio
-blips, and `localStorage` for best score (`snakeBest`) and the top five (`snakeScores`).
+blips, and `localStorage` for the best score (`snakeBest`).
 50 points wins. Keyboard input is only captured while `#easter` is active.
 
 The board is drawn as a drafting sheet: hairline cell dots, a heavier rule every seven
