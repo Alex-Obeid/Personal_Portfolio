@@ -228,6 +228,48 @@ not keyboard-reachable; the home bio is `contenteditable` and edits save nowhere
 print stylesheet; images are unoptimised; most project galleries are labelled placeholder
 tiles, not real photography.
 
+## Where things stand
+
+Everything described here is on `main` and has been checked in a browser.
+**Nothing has been pushed** — `origin/main` is a long way behind local.
+
+### Built
+- Five project cards and a Formula Student programme section
+- **Wheel Hub CNC Machining** is the one full case study, and the reference for the format
+- Two easter eggs behind the footer marks: Snake (triangle), typing test (square)
+
+### Waiting on content, not on code
+
+| Where | Needs |
+| --- | --- |
+| Wheel Hub case study | four reserved `slot`s: the dimensioned drawing, two CamWorks simulations, the final 7075 part |
+| Formula Student Season 02 | reserved panel, no sub-projects yet |
+| FS sub-projects | all three are on the short template; each should graduate to a `story` |
+| Custom CNC Machine Design | `.is-wip` card with no `PROJECTS` entry behind it |
+| Generic SUV CFD | the only card still without a photograph |
+| Several galleries | labelled placeholder tiles rather than real images |
+
+### Decisions already taken, do not quietly reverse
+
+- **Case-study photography stays in colour.** Only the home hero portrait is graded. The
+  design system's grayscale rule is a stated exception there, not an oversight.
+- **No em-dashes joining phrases in visible copy.** Ranges and the Snake HUD placeholder
+  keep theirs; those are a different construction.
+- **The per-plate parallax is not used anywhere.** It was removed from the home gallery,
+  rebuilt larger for a Formula Student gallery, and that was dropped too. See the README.
+- **Formula Student is a programme section**, not a `project-detail` render.
+- **Season 01 is a two-student proof of concept**, not the university's first car.
+
+### Git hygiene
+
+**Stage explicit paths.** `git add -A` has three times swept Alex's own working-tree edits
+into commits whose messages describe something else: a replaced render, deletions under
+`docs/`, and two resume files. He edits the repo while work is in progress. Run
+`git status --short` before committing and say what is being staged.
+
+`archive/fs-parallax-gallery` tags the discarded Formula Student gallery, should any of it
+ever be wanted back.
+
 ## Other agent configs
 
 A Codex config exists at `~/.codex`. To bring any of it across (MCP servers, slash commands,

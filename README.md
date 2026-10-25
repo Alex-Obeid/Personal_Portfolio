@@ -1,5 +1,3 @@
-![Alex Obeid — portfolio](docs/banner.png)
-
 # Alex Obeid — Personal Portfolio
 
 **A single-file, dependency-free portfolio for a mechanical engineering student.**
@@ -34,8 +32,6 @@ at poster scale, flat colour blocking, hairline rules, and no depth effects anyw
 ## The palette
 
 Three colours. No blue, no green, no second accent, no success/warning set.
-
-![Paper #f0ebe1, Ink #0a0a0a, Vermillion #f05a00](docs/palette.png)
 
 | Token | Hex | Role |
 | --- | --- | --- |
@@ -308,7 +304,7 @@ Insert, remove or reorder a panel and the rest renumber themselves.
 Scroll-pinned, adapted from [Codrops' horizontal parallax
 gallery](https://tympanus.net/codrops/2026/02/19/creating-a-smooth-horizontal-parallax-gallery-from-dom-to-webgl/)
 and rebuilt with no dependencies (the original is Vite + TypeScript with a Three.js path).
-The demo's per-plate parallax has since been removed here; see *Parallax, removed* below.
+The demo's per-plate parallax has since been removed; see *Parallax, removed* below.
 
 **Two rows of two, travelling against each other.** Both rows are the same thing — a
 project title over its own plates — rendered by the same `pxGroup()`. They differ only in
@@ -334,11 +330,12 @@ somewhere to travel it had to be scaled 1.563×, which cropped every photograph 
 to buy an effect you could not really see. The images now sit at their natural crop and the
 rows simply travel.
 
-The derivation is kept here rather than as dead code, because the effect is **earmarked for
-a Formula Student gallery** where the plates will be large enough to carry it. To reinstate:
-restore the three tunables, scale `.px-plate img` by `PX_ZOOM`, and run the per-plate loop
-inside `updateGallery()` after the row transforms. The working version is in git history,
-before *Remove the per-plate parallax from the project gallery*.
+It was later rebuilt at a larger plate size for a Formula Student work gallery, and that was
+dropped too — the effect is not currently used anywhere. The derivation is kept here rather
+than as dead code in case it earns a place later. To reinstate: restore the three tunables,
+scale `.px-plate img` by `PX_ZOOM`, and run the per-plate loop inside `updateGallery()` after
+the row transforms. Working versions are in git history, before *Remove the per-plate
+parallax from the project gallery*, and under the tag `archive/fs-parallax-gallery`.
 
 | Constant | Here | Demo |
 | --- | :-: | :-: |
