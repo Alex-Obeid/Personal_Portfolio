@@ -1275,7 +1275,7 @@
        the state: untyped is --fg-2, correct is --fg, wrong is --accent under
        a hairline. Vermillion goes to errors because it is the only chromatic
        colour and a mistake is the one thing that has to jump. */
-    .tt-wrap{display:flex;flex-direction:column;gap:0;max-width:860px;margin:0 auto;}
+    .tt-wrap{display:flex;flex-direction:column;gap:0;max-width:1120px;margin:0 auto;}
 
     .tt-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
     .tt-mode{
@@ -1289,11 +1289,11 @@
 
     /* The stage. .tt-view is the window; .tt-lines is taller and is moved up
        a line at a time, so only the live lines show. */
-    .tt-stage{position:relative;border:1px solid var(--rule-strong);padding:26px 24px;}
+    .tt-stage{position:relative;border:1px solid var(--rule-strong);padding:38px 34px;}
     .tt-view{
       position:relative;overflow:clip;
       font-family:'DM Mono',monospace;
-      font-size:clamp(.92rem,1.9vw,1.3rem);
+      font-size:clamp(1.05rem,2.1vw,1.55rem);
       line-height:2.1;
       height:calc(2.1em * 3);
     }
@@ -1353,15 +1353,32 @@
     .tt-res-k{display:block;font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);margin-bottom:5px;}
     .tt-res-v{display:block;font-family:'Archivo Black',sans-serif;font-size:1.1rem;line-height:1;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;}
 
-    .tt-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;}
-    .tt-hint{font-family:'DM Mono',monospace;font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-2);}
+    .tt-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;}
+    .tt-hint{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-2);}
+    .tt-pb{font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-2);display:inline-flex;align-items:baseline;gap:10px;}
+    .tt-pb b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:1.25rem;letter-spacing:-.02em;color:var(--accent);font-variant-numeric:tabular-nums;}
+
+    /* The summary is its own view, swapped in behind the page sweep. It used
+       to be an overlay inside the stage, where a 6.4rem numeral overshot the
+       box and sat on top of the metrics above it. */
+    .tt-results{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;gap:2px;border:1px solid var(--rule-strong);
+      padding:clamp(34px,6vh,72px) 24px;
+    }
+    .tt-results[hidden]{display:none;}
+    .tt-play[hidden]{display:none;}
+    .tt-res-foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:26px;}
 
     @media(max-width:768px){
       /* Two lines, not three: the soft keyboard takes roughly half the
          screen, so the stage has to stay inside what is left. */
-      .tt-view{height:calc(2.1em * 2);font-size:clamp(.86rem,4vw,1rem);}
-      .tt-stage{padding:18px 16px;}
+      .tt-view{height:calc(2.1em * 2);font-size:clamp(.9rem,4.2vw,1.05rem);}
+      .tt-stage{padding:20px 16px;}
       .tt-res-cell{padding:9px 13px;}
+      .tt-results{padding:30px 16px;}
+      .tt-pb{font-size:.62rem;}
+      .tt-pb b{font-size:1rem;}
     }
 
     /* Two eggs now, so they travel as a pair and the footer row keeps its
@@ -2080,6 +2097,7 @@
   </div>
 
   <div class="tt-wrap">
+   <div class="tt-play" id="tt-play">
     <div class="tt-modes" role="group" aria-label="Test length">
       <button class="tt-mode" type="button" data-dur="15">15 Sec</button>
       <button class="tt-mode is-on" type="button" data-dur="30">30 Sec</button>
@@ -2087,9 +2105,9 @@
     </div>
 
     <div class="snake-hud">
-      <div class="hud-cell is-accent"><span class="hud-k">WPM</span><span class="hud-v" id="tt-wpm">0</span></div>
+      <div class="hud-cell is-accent"><span class="hud-k">Time</span><span class="hud-v" id="tt-time">30</span></div>
       <div class="hud-cell"><span class="hud-k">Accuracy</span><span class="hud-v" id="tt-acc">100%</span></div>
-      <div class="hud-cell"><span class="hud-k">Time</span><span class="hud-v" id="tt-time">30</span></div>
+      <div class="hud-cell"><span class="hud-k">WPM</span><span class="hud-v" id="tt-wpm">0</span></div>
     </div>
 
     <div class="tt-stage" id="tt-stage">
@@ -2107,9 +2125,13 @@
     </div>
 
     <div class="tt-foot">
-      <button class="btn btn-ghost" type="button" onclick="resetTyping(true)">Restart</button>
-      <span class="tt-hint" id="tt-hint">Tab to restart · Best <span id="tt-best">—</span></span>
+      <button class="btn btn-ghost" type="button" onclick="ttRestart()">Restart</button>
+      <span class="tt-hint">Tab to restart</span>
+      <span class="tt-pb">Personal Best <b id="tt-best">—</b></span>
     </div>
+   </div>
+
+   <div class="tt-results" id="tt-results" hidden></div>
 
     <p class="sr-only" id="tt-live" aria-live="polite"></p>
   </div>
@@ -3995,6 +4017,8 @@ const ttInput   = $('tt-input');
 const ttStage   = $('tt-stage');
 const ttOverlay = $('tt-overlay');
 const ttSect    = $('typing');
+const ttPlay    = $('tt-play');
+const ttResults = $('tt-results');
 
 let ttWords = [], ttTyped = [], ttIdx = 0;
 let ttDur = 30, ttLeft = 30, ttTimer = null, ttRunning = false, ttDone = false;
@@ -4148,6 +4172,42 @@ function ttStart(){
   ttPlaceCaret();
 }
 
+/* The same three-bar sweep navigate() uses, run in place so the summary
+   arrives the way a page does rather than appearing on top of the stage. */
+function ttSweep(then){
+  if (prefersReducedMotion || !pageSweep || isPageTransitioning) { then(); return; }
+  isPageTransitioning = true;
+  pageSweep.classList.remove('is-active');
+  void pageSweep.offsetWidth;
+  pageSweep.classList.add('is-active');
+  setTimeout(then, SWEEP_SWAP);
+  setTimeout(() => {
+    pageSweep.classList.remove('is-active');
+    isPageTransitioning = false;
+  }, SWEEP_END);
+}
+
+function ttShowResults(html){
+  ttResults.innerHTML = html;
+  ttPlay.hidden = true;
+  ttResults.hidden = false;
+}
+
+function ttShowPlay(){
+  ttResults.hidden = true;
+  ttPlay.hidden = false;
+}
+
+/* Restart from the summary sweeps back; from the stage it is instant, since
+   nothing is being swapped. */
+function ttRestart(){
+  if (!ttResults.hidden) {
+    ttSweep(() => { ttShowPlay(); resetTyping(true); });
+  } else {
+    resetTyping(true);
+  }
+}
+
 function ttFinish(){
   clearInterval(ttTimer); ttTimer = null;
   ttRunning = false; ttDone = true;
@@ -4160,7 +4220,7 @@ function ttFinish(){
   }
   $('tt-best').textContent = ttBest || '\u2014';
 
-  ttOverlay.innerHTML =
+  const html =
     '<span class="tt-res-n">' + st.wpm + '</span>' +
     '<span class="tt-res-u">Words Per Minute</span>' +
     '<div class="tt-res-row">' +
@@ -4168,11 +4228,14 @@ function ttFinish(){
       '<div class="tt-res-cell"><span class="tt-res-k">Raw</span><span class="tt-res-v">' + st.raw + '</span></div>' +
       '<div class="tt-res-cell"><span class="tt-res-k">Chars</span><span class="tt-res-v">' + st.correct + '/' + st.all + '</span></div>' +
       '<div class="tt-res-cell"><span class="tt-res-k">Time</span><span class="tt-res-v">' + ttDur + 's</span></div>' +
-      '<div class="tt-res-cell"><span class="tt-res-k">Best</span><span class="tt-res-v">' + ttBest + '</span></div>' +
+      '<div class="tt-res-cell"><span class="tt-res-k">Personal Best</span><span class="tt-res-v">' + ttBest + '</span></div>' +
     '</div>' +
-    '<span class="tt-ov-k" style="margin-top:12px">Tab to go again</span>';
-  ttOverlay.hidden = false;
-  ttOverlay.classList.remove('is-soft');
+    '<div class="tt-res-foot">' +
+      '<button class="btn btn-primary" type="button" onclick="ttRestart()">Go Again</button>' +
+      '<span class="tt-hint">Tab to restart</span>' +
+    '</div>';
+  ttHideOverlay();
+  ttSweep(() => ttShowResults(html));
   $('tt-live').textContent = st.wpm + ' words per minute, ' + st.acc + ' percent accuracy.';
 }
 
@@ -4188,8 +4251,9 @@ function resetTyping(focus){
   $('tt-wpm').textContent = '0';
   $('tt-acc').textContent = '100%';
   $('tt-best').textContent = ttBest || '\u2014';
+  ttShowPlay();
 
-  // The overlay is rebuilt because the results screen replaced its contents.
+  // The overlay is rebuilt because a previous round may have left it soft.
   ttOverlay.innerHTML =
     '<span class="tt-ov-k" id="tt-ov-k">Fig. 01 \u00b7 Typing</span>' +
     '<span class="tt-ov-t" id="tt-ov-t">Ready</span>' +
@@ -4253,6 +4317,25 @@ function ttCount(word){
 
 if (ttSect && ttInput) {
   ttInput.addEventListener('input', ttOnInput);
+
+  /* Backspace on an empty word steps back to the previous one so a mistake
+     can be fixed after moving on. The input only ever holds the live word,
+     so there is nothing for the input event to report here; it has to come
+     off keydown. */
+  ttInput.addEventListener('keydown', e => {
+    if (e.key !== 'Backspace' || ttDone) return;
+    if (ttInput.value !== '' || ttIdx <= 0) return;
+    e.preventDefault();
+    const from = ttIdx;
+    ttIdx -= 1;
+    const prev = ttTyped[ttIdx] || '';
+    ttInput.value = prev;
+    ttPrev[ttIdx] = prev;          // already paid for; do not recount on retype
+    ttRenderWord(from);
+    ttRenderWord(ttIdx);
+    ttPlaceCaret();
+    ttHud();
+  });
   /* Losing focus has to stop the clock, not just say so: the overlay used
      to read "Paused" while the timer kept counting down behind it. */
   ttInput.addEventListener('blur', () => {
@@ -4266,8 +4349,13 @@ if (ttSect && ttInput) {
     ttHideOverlay();
     if (ttPaused) { ttPaused = false; ttRunning = true; ttTimer = setInterval(ttTick, 1000); ttPlaceCaret(); }
   });
+  /* preventDefault matters: without it the browser's own mousedown handling
+     moves focus off the input straight after we put it there, the blur
+     handler fires, and the overlay flips to "click here to get back to it"
+     on the very click that was meant to start the test. */
   ttStage.addEventListener('mousedown', e => {
-    if (ttDone && e.target.closest('.tt-overlay')) return;
+    if (ttDone) return;
+    e.preventDefault();
     ttInput.focus();
   });
 
@@ -4277,6 +4365,7 @@ if (ttSect && ttInput) {
       b.classList.add('is-on');
       ttDur = parseInt(b.dataset.dur, 10) || 30;
       ttPrev.length = 0;
+      ttShowPlay();
       resetTyping(true);
     });
   });
@@ -4288,7 +4377,7 @@ if (ttSect && ttInput) {
     if (e.key === 'Tab' || e.key === 'Escape') {
       e.preventDefault();
       ttPrev.length = 0;
-      resetTyping(true);
+      ttRestart();
     }
   });
 
