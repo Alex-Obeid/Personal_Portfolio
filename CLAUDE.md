@@ -39,6 +39,7 @@ comments. Hand edits there are silently discarded.
 
 A hash-routed SPA with no router library. Every `<section>` is a page; exactly one carries
 `.active`, the rest are `display:none`. Sections: `home`, `projects`, `project-detail`,
+`typing`,
 `formula-student`,
 `contact`, `cv`, `easter`.
 
@@ -155,6 +156,24 @@ back button at the programme instead of the projects list. It lives on the entry
 than being passed into `openProject()` so that a reload straight onto `#project-detail/<n>`
 still comes back to the right place. `RETURN_LABELS` maps the parent id to the button's
 wording.
+
+### Easter eggs
+
+Two, both reached from keylined 34px marks in `.footer-eggs` at the footer's right: the
+triangle opens Snake at `#easter`, the square opens the typing test at `#typing`.
+
+**Both guard their keyboard handling on their own section being `.active`.** There are two
+global `keydown` listeners now, and without the guard Snake would eat keys on the typing
+page and the typing test's Tab-to-restart would fire everywhere on the site.
+
+The typing test takes all its text from **one hidden full-bleed `<input>`** rather than
+from `keydown`. The input's value mirrors the live word, so typing, backspace and space all
+arrive as a single value change, and the whole thing is diffed on `input`. That is what
+makes a phone work, where `keydown` is unreliable under an IME. It is also why space does
+not scroll the page: focus is inside an input, not on the body.
+
+`ttPlaceCaret()` measures rendered text to position the caret and to break lines, so it
+re-runs on `document.fonts.ready` for the same reason `layoutCylinder()` does.
 
 ## Invariants
 

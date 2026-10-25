@@ -1266,6 +1266,102 @@
     .footer-easter:active{background:var(--fg);color:var(--bg);border-color:var(--fg);}
     .footer-copy{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-2);}
 
+    /* ══ TYPING TEST ══
+       Second easter egg, built on Snake's pattern: ink ground, title-block
+       HUD, keys only while the section is active.
+
+       The text is DM Mono at normal tracking, not the 0.2em label setting —
+       it is content being read and typed, not a label. Three colours do all
+       the state: untyped is --fg-2, correct is --fg, wrong is --accent under
+       a hairline. Vermillion goes to errors because it is the only chromatic
+       colour and a mistake is the one thing that has to jump. */
+    .tt-wrap{display:flex;flex-direction:column;gap:0;max-width:860px;margin:0 auto;}
+
+    .tt-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+    .tt-mode{
+      font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.2em;
+      text-transform:uppercase;padding:8px 14px;cursor:pointer;
+      border:1px solid var(--rule-strong);background:transparent;color:var(--fg-2);
+      transition:background var(--snap),color var(--snap),border-color var(--snap);
+    }
+    .tt-mode:hover,.tt-mode:focus-visible{color:var(--fg);border-color:var(--fg);outline:none;}
+    .tt-mode.is-on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+
+    /* The stage. .tt-view is the window; .tt-lines is taller and is moved up
+       a line at a time, so only the live lines show. */
+    .tt-stage{position:relative;border:1px solid var(--rule-strong);padding:26px 24px;}
+    .tt-view{
+      position:relative;overflow:clip;
+      font-family:'DM Mono',monospace;
+      font-size:clamp(.92rem,1.9vw,1.3rem);
+      line-height:2.1;
+      height:calc(2.1em * 3);
+    }
+    .tt-lines{position:relative;transition:transform .18s cubic-bezier(.4,0,.2,1);}
+    .tt-w{display:inline-block;white-space:nowrap;margin-right:.6em;}
+    .tt-c{color:var(--fg-2);transition:color var(--snap);}
+    .tt-c.is-ok{color:var(--fg);}
+    .tt-c.is-bad{color:var(--accent);border-bottom:1px solid var(--accent);}
+    .tt-c.is-extra{color:var(--accent);opacity:.5;border-bottom:1px solid var(--accent);}
+
+    .tt-caret{
+      position:absolute;top:0;left:0;width:1px;height:1.35em;
+      background:var(--accent);
+      transform:translateY(.36em);
+      transition:left .09s linear,top .09s linear;
+    }
+    .tt-caret.is-blink{animation:ttBlink 1.06s steps(1,end) infinite;}
+    @keyframes ttBlink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+    @media (prefers-reduced-motion: reduce){
+      .tt-caret{transition:none;}
+      .tt-caret.is-blink{animation:none;}
+      .tt-lines{transition:none;}
+    }
+
+    /* Full-bleed transparent input: tapping anywhere on the stage focuses it,
+       which is how the soft keyboard is summoned on a phone. */
+    .tt-input{
+      position:absolute;inset:0;z-index:4;width:100%;height:100%;
+      opacity:0;border:0;padding:0;margin:0;background:transparent;
+      font:inherit;color:transparent;caret-color:transparent;cursor:text;
+    }
+
+    .tt-overlay{
+      position:absolute;inset:0;z-index:5;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:10px;text-align:center;padding:20px;
+      background:var(--bg);
+    }
+    .tt-overlay[hidden]{display:none;}
+    .tt-overlay.is-soft{background:rgba(10,10,10,.82);}
+    .tt-ov-k{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);}
+    .tt-ov-t{font-family:'Archivo Black',sans-serif;font-size:clamp(1.2rem,3vw,1.8rem);letter-spacing:-.03em;text-transform:uppercase;color:var(--fg);}
+
+    /* The result. One number at poster scale, the way every other figure on
+       this site is set. */
+    .tt-res-n{font-family:'Archivo Black',sans-serif;font-size:clamp(3rem,12vw,6.4rem);line-height:.9;letter-spacing:-.04em;color:var(--accent);font-variant-numeric:tabular-nums;}
+    .tt-res-u{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);margin-top:-2px;}
+    .tt-res-row{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin-top:14px;border-top:1px solid var(--rule);}
+    .tt-res-cell{padding:11px 18px;border-right:1px solid var(--rule);}
+    .tt-res-cell:last-child{border-right:0;}
+    .tt-res-k{display:block;font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);margin-bottom:5px;}
+    .tt-res-v{display:block;font-family:'Archivo Black',sans-serif;font-size:1.1rem;line-height:1;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;}
+
+    .tt-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;}
+    .tt-hint{font-family:'DM Mono',monospace;font-size:.54rem;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-2);}
+
+    @media(max-width:768px){
+      /* Two lines, not three: the soft keyboard takes roughly half the
+         screen, so the stage has to stay inside what is left. */
+      .tt-view{height:calc(2.1em * 2);font-size:clamp(.86rem,4vw,1rem);}
+      .tt-stage{padding:18px 16px;}
+      .tt-res-cell{padding:9px 13px;}
+    }
+
+    /* Two eggs now, so they travel as a pair and the footer row keeps its
+       three children. */
+    .footer-eggs{display:flex;align-items:center;gap:8px;flex:none;}
+
     /* NOISE */
     /* Paper grain — multiply so it reads as tooth on cream, not haze on black */
     body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.5'/%3E%3C/svg%3E");mix-blend-mode:multiply;pointer-events:none;z-index:9999;opacity:.14;}
@@ -1970,6 +2066,49 @@
   </div>
 </section>
 
+<!-- TYPING TEST — second easter egg, reached from the square in the footer. -->
+<section id="typing" data-territory="ink">
+  <div class="page-header fade-in">
+    <div class="page-tag">??</div>
+    <h2 class="page-title">Type it out.</h2>
+  </div>
+
+  <div class="tt-wrap">
+    <div class="tt-modes" role="group" aria-label="Test length">
+      <button class="tt-mode" type="button" data-dur="15">15 Sec</button>
+      <button class="tt-mode is-on" type="button" data-dur="30">30 Sec</button>
+      <button class="tt-mode" type="button" data-dur="60">60 Sec</button>
+    </div>
+
+    <div class="snake-hud">
+      <div class="hud-cell is-accent"><span class="hud-k">WPM</span><span class="hud-v" id="tt-wpm">0</span></div>
+      <div class="hud-cell"><span class="hud-k">Accuracy</span><span class="hud-v" id="tt-acc">100%</span></div>
+      <div class="hud-cell"><span class="hud-k">Time</span><span class="hud-v" id="tt-time">30</span></div>
+    </div>
+
+    <div class="tt-stage" id="tt-stage">
+      <div class="tt-view">
+        <div class="tt-lines" id="tt-lines"></div>
+      </div>
+      <input class="tt-input" id="tt-input" type="text" aria-label="Typing test input"
+             autocomplete="off" autocorrect="off" autocapitalize="off"
+             spellcheck="false" inputmode="text">
+      <div class="tt-overlay" id="tt-overlay">
+        <span class="tt-ov-k" id="tt-ov-k">Fig. 01 · Typing</span>
+        <span class="tt-ov-t" id="tt-ov-t">Ready</span>
+        <span class="tt-ov-k" id="tt-ov-s">Click here, then start typing</span>
+      </div>
+    </div>
+
+    <div class="tt-foot">
+      <button class="btn btn-ghost" type="button" onclick="resetTyping(true)">Restart</button>
+      <span class="tt-hint" id="tt-hint">Tab to restart · Best <span id="tt-best">—</span></span>
+    </div>
+
+    <p class="sr-only" id="tt-live" aria-live="polite"></p>
+  </div>
+</section>
+
 <footer class="site-footer" data-territory="ink">
   <div class="footer-row">
     <div class="footer-links">
@@ -1977,9 +2116,14 @@
       <a href="mailto:alexobeid2006@gmail.com"><svg class="footer-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg><span>alexobeid2006@gmail.com</span></a>
     </div>
     <div class="footer-copy">© 2026 Alex Obeid. All rights reserved.</div>
-    <button class="footer-easter" type="button" onclick="navigate('easter')" aria-label="Play a hidden game">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 21 19H3Z" fill="currentColor"/></svg>
-    </button>
+    <div class="footer-eggs">
+      <button class="footer-easter" type="button" onclick="navigate('easter')" aria-label="Play a hidden game">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 21 19H3Z" fill="currentColor"/></svg>
+      </button>
+      <button class="footer-easter" type="button" onclick="navigate('typing')" aria-label="Take a hidden typing test">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg>
+      </button>
+    </div>
   </div>
 </footer>
 
@@ -2388,6 +2532,7 @@ function applySection(target, options = {}) {
   if (typeof updateNavTerritory === 'function') { updateNavTerritory(); }
   if (typeof updateCanvasTerritory === 'function') { updateCanvasTerritory(); }
   if (resolvedTarget === 'easter') { resetDraw(); }
+  if (resolvedTarget === 'typing' && typeof resetTyping === 'function') { resetTyping(); }
   if (resolvedTarget === 'home' && typeof updateCylinder === 'function') { updateCylinder(); }
   if (resolvedTarget === 'home' && typeof layoutGallery === 'function') { layoutGallery(); }
 }
@@ -3796,6 +3941,336 @@ if (cylWrap) {
     window.addEventListener('resize', () => { layoutCylinder(); updateCylinder(); });
   }
 }
+/* ═══════════════════════════════════════
+   TYPING TEST
+   Second easter egg. Monkeytype's core loop only: words as characters,
+   a caret between them, space commits a word, and a WPM at the end.
+═══════════════════════════════════════ */
+
+/* Real sentences rather than shuffled word soup, built from common English
+   so the score stays comparable to anyone else's. Lowercase and unpunctuated
+   on purpose: capitals and punctuation change the keystroke set and make a
+   WPM mean something different. */
+const TT_LINES = [
+  'the first thing you learn is that the work never goes the way you planned',
+  'she said the best part of her day was the long walk back home',
+  'we can take the time to do this well or we can do it again next week',
+  'most people think the hard part is the start but it is the finish',
+  'there is no good way to say it so i will just say it now',
+  'he gave me his word that he would come back before the end of the year',
+  'if you know what you want then the rest of it gets much more clear',
+  'they made the same mistake two more times before they would ask for help',
+  'it was a good day to be out on the water with the people you like',
+  'the only way out of this is through it so we may as well begin',
+  'i did not think about how long the work would take until it was late',
+  'you have to look at the whole thing before you can see any of the parts',
+  'some of them came back the next day and some of them never did',
+  'what she wanted was a place where the work could speak for itself',
+  'we were told it would be easy and that is how we knew it would not be',
+  'the man at the desk said to come back after two in the afternoon',
+  'i want to make something that still works when i am not there to watch it',
+  'every time you give up a little now you pay for it twice later on',
+  'he would rather be out there doing it than in here talking about it',
+  'the new way is not better than the old way it is just different',
+  'she took one look at the number and said we would have to start over',
+  'it is a long road back but at least we know where it goes now',
+  'they can say what they like because the work will still be here after',
+  'i think the point is that you have to care more than the next person',
+  'the last time we did this it took three days and a lot of coffee',
+  'you can see from here how all the small parts fit into the one big idea',
+  'no one told us it would work like this so we had to find out',
+  'when the time comes to make the call you will already know the answer',
+  'the best work i have done came out of the worst week i can remember',
+  'it will take as long as it takes and not one day less than that',
+];
+
+const ttLines   = $('tt-lines');
+const ttInput   = $('tt-input');
+const ttStage   = $('tt-stage');
+const ttOverlay = $('tt-overlay');
+const ttSect    = $('typing');
+
+let ttWords = [], ttTyped = [], ttIdx = 0;
+let ttDur = 30, ttLeft = 30, ttTimer = null, ttRunning = false, ttDone = false;
+let ttStarted = 0, ttKeys = 0, ttHits = 0;
+let ttBest = 0;
+try { ttBest = parseInt(localStorage.getItem('typeBest') || '0', 10) || 0; } catch (e) { ttBest = 0; }
+
+/* Enough words to outrun the fastest minute, chained from shuffled
+   sentences so the text reads as prose rather than a word list. */
+function ttBuildWords(){
+  const pool = TT_LINES.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  let out = [];
+  let i = 0;
+  while (out.length < 220) { out = out.concat(pool[i % pool.length].split(' ')); i++; }
+  return out;
+}
+
+function ttRender(){
+  ttLines.innerHTML = ttWords.map((w, wi) => {
+    const typed = ttTyped[wi] || '';
+    let html = '';
+    for (let i = 0; i < w.length; i++) {
+      let cls = '';
+      if (i < typed.length) cls = typed[i] === w[i] ? ' is-ok' : ' is-bad';
+      html += '<span class="tt-c' + cls + '">' + w[i] + '</span>';
+    }
+    for (let i = w.length; i < typed.length; i++) {
+      html += '<span class="tt-c is-extra">' + typed[i] + '</span>';
+    }
+    return '<span class="tt-w" data-w="' + wi + '">' + html + '</span>';
+  }).join('') + '<span class="tt-caret" id="tt-caret"></span>';
+  ttPlaceCaret();
+}
+
+/* Only the live word changes between keystrokes, so re-rendering the whole
+   block on every character would be wasteful and would also reset the
+   caret's transition mid-move. */
+function ttRenderWord(wi){
+  const el = ttLines.querySelector('[data-w="' + wi + '"]');
+  if (!el) return;
+  const w = ttWords[wi], typed = ttTyped[wi] || '';
+  let html = '';
+  for (let i = 0; i < w.length; i++) {
+    let cls = '';
+    if (i < typed.length) cls = typed[i] === w[i] ? ' is-ok' : ' is-bad';
+    html += '<span class="tt-c' + cls + '">' + w[i] + '</span>';
+  }
+  for (let i = w.length; i < typed.length; i++) {
+    html += '<span class="tt-c is-extra">' + typed[i] + '</span>';
+  }
+  el.innerHTML = html;
+  ttPlaceCaret();
+}
+
+function ttPlaceCaret(){
+  const caret = $('tt-caret');
+  const word = ttLines.querySelector('[data-w="' + ttIdx + '"]');
+  if (!caret || !word) return;
+  const typed = ttTyped[ttIdx] || '';
+  const chars = word.querySelectorAll('.tt-c');
+  let left, top;
+  if (typed.length < chars.length && chars[typed.length]) {
+    left = chars[typed.length].offsetLeft + word.offsetLeft;
+    top  = chars[typed.length].offsetTop + word.offsetTop;
+  } else if (chars.length) {
+    const last = chars[chars.length - 1];
+    left = last.offsetLeft + last.offsetWidth + word.offsetLeft;
+    top  = last.offsetTop + word.offsetTop;
+  } else {
+    left = word.offsetLeft; top = word.offsetTop;
+  }
+  caret.style.left = left + 'px';
+  caret.style.top  = top + 'px';
+  caret.classList.toggle('is-blink', !ttRunning);
+  ttScrollLines(top);
+}
+
+/* Scroll a whole line at a time: the active line sits at the top of the
+   window once it is past the first. */
+let ttLineH = 0;
+function ttScrollLines(top){
+  if (!ttLineH) {
+    const w = ttLines.querySelector('.tt-w');
+    ttLineH = w ? w.offsetHeight : 0;
+  }
+  if (!ttLineH) return;
+  const line = Math.round(top / ttLineH);
+  ttLines.style.transform = 'translateY(' + (-line * ttLineH) + 'px)';
+}
+
+function ttSetOverlay(kicker, title, sub, soft){
+  if (!ttOverlay) return;
+  $('tt-ov-k').textContent = kicker;
+  $('tt-ov-t').textContent = title;
+  $('tt-ov-s').textContent = sub;
+  ttOverlay.classList.toggle('is-soft', !!soft);
+  ttOverlay.hidden = false;
+}
+
+function ttHideOverlay(){ if (ttOverlay) ttOverlay.hidden = true; }
+
+/* Monkeytype's definitions, so the numbers mean the same thing: a word is
+   five characters, wpm counts only correct ones, raw counts everything. */
+function ttStats(){
+  const mins = Math.max(1 / 60, (ttDur - ttLeft) / 60);
+  let correct = 0, all = 0;
+  for (let i = 0; i <= ttIdx && i < ttWords.length; i++) {
+    const typed = ttTyped[i] || '', w = ttWords[i];
+    all += typed.length;
+    for (let c = 0; c < typed.length; c++) if (typed[c] === w[c]) correct++;
+    if (i < ttIdx) { all += 1; if (typed === w) correct += 1; }   // the space
+  }
+  return {
+    wpm: Math.round((correct / 5) / mins),
+    raw: Math.round((all / 5) / mins),
+    acc: ttKeys ? Math.round((ttHits / ttKeys) * 100) : 100,
+    correct: correct, all: all,
+  };
+}
+
+function ttTick(){
+  ttLeft -= 1;
+  $('tt-time').textContent = String(Math.max(0, ttLeft));
+  const st = ttStats();
+  $('tt-wpm').textContent = st.wpm;
+  $('tt-acc').textContent = st.acc + '%';
+  if (ttLeft <= 0) ttFinish();
+}
+
+function ttStart(){
+  if (ttRunning || ttDone) return;
+  ttRunning = true;
+  ttStarted = Date.now();
+  ttHideOverlay();
+  ttTimer = setInterval(ttTick, 1000);
+  ttPlaceCaret();
+}
+
+function ttFinish(){
+  clearInterval(ttTimer); ttTimer = null;
+  ttRunning = false; ttDone = true;
+  const st = ttStats();
+  $('tt-wpm').textContent = st.wpm;
+  $('tt-acc').textContent = st.acc + '%';
+  if (st.wpm > ttBest) {
+    ttBest = st.wpm;
+    try { localStorage.setItem('typeBest', String(ttBest)); } catch (e) {}
+  }
+  $('tt-best').textContent = ttBest || '\u2014';
+
+  ttOverlay.innerHTML =
+    '<span class="tt-res-n">' + st.wpm + '</span>' +
+    '<span class="tt-res-u">Words Per Minute</span>' +
+    '<div class="tt-res-row">' +
+      '<div class="tt-res-cell"><span class="tt-res-k">Accuracy</span><span class="tt-res-v">' + st.acc + '%</span></div>' +
+      '<div class="tt-res-cell"><span class="tt-res-k">Raw</span><span class="tt-res-v">' + st.raw + '</span></div>' +
+      '<div class="tt-res-cell"><span class="tt-res-k">Chars</span><span class="tt-res-v">' + st.correct + '/' + st.all + '</span></div>' +
+      '<div class="tt-res-cell"><span class="tt-res-k">Time</span><span class="tt-res-v">' + ttDur + 's</span></div>' +
+      '<div class="tt-res-cell"><span class="tt-res-k">Best</span><span class="tt-res-v">' + ttBest + '</span></div>' +
+    '</div>' +
+    '<span class="tt-ov-k" style="margin-top:12px">Tab to go again</span>';
+  ttOverlay.hidden = false;
+  ttOverlay.classList.remove('is-soft');
+  $('tt-live').textContent = st.wpm + ' words per minute, ' + st.acc + ' percent accuracy.';
+}
+
+function resetTyping(focus){
+  clearInterval(ttTimer); ttTimer = null;
+  ttRunning = false; ttDone = false;
+  ttWords = ttBuildWords();
+  ttTyped = []; ttIdx = 0; ttKeys = 0; ttHits = 0;
+  ttLeft = ttDur; ttLineH = 0;
+  if (ttInput) ttInput.value = '';
+  if (ttLines) ttLines.style.transform = '';
+  $('tt-time').textContent = String(ttDur);
+  $('tt-wpm').textContent = '0';
+  $('tt-acc').textContent = '100%';
+  $('tt-best').textContent = ttBest || '\u2014';
+
+  // The overlay is rebuilt because the results screen replaced its contents.
+  ttOverlay.innerHTML =
+    '<span class="tt-ov-k" id="tt-ov-k">Fig. 01 \u00b7 Typing</span>' +
+    '<span class="tt-ov-t" id="tt-ov-t">Ready</span>' +
+    '<span class="tt-ov-k" id="tt-ov-s">Click here, then start typing</span>';
+  ttOverlay.hidden = false;
+  ttOverlay.classList.remove('is-soft');
+
+  ttRender();
+  /* Line wrapping is measured off rendered text, so it has to be redone once
+     DM Mono is actually in use — against fallback metrics the words break in
+     different places. Same reason layoutCylinder() re-runs. */
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { ttLineH = 0; ttPlaceCaret(); });
+  }
+  if (focus && ttInput) ttInput.focus();
+}
+
+/* One source of truth for the text: the input holds the live word, so
+   typing, backspace and space all arrive as a value change. That is also
+   what makes a phone work, where keydown is unreliable under an IME. */
+function ttOnInput(){
+  if (ttDone) { ttInput.value = ''; return; }
+  const v = ttInput.value;
+
+  if (v.indexOf(' ') !== -1) {
+    const parts = v.split(' ');
+    for (let i = 0; i < parts.length - 1; i++) {
+      // A space with nothing typed is ignored, as monkeytype does.
+      if (!parts[i] && !(ttTyped[ttIdx] || '')) continue;
+      ttCount(parts[i]);
+      ttTyped[ttIdx] = parts[i];
+      ttRenderWord(ttIdx);
+      ttKeys += 1;
+      if (parts[i] === ttWords[ttIdx]) ttHits += 1;
+      ttIdx = Math.min(ttIdx + 1, ttWords.length - 1);
+    }
+    ttInput.value = parts[parts.length - 1];
+  }
+
+  const live = ttInput.value;
+  ttCount(live);
+  ttTyped[ttIdx] = live;
+  ttRenderWord(ttIdx);
+  if (!ttRunning && (live.length || ttIdx > 0)) ttStart();
+}
+
+/* Keypress accuracy is counted on growth only, so holding backspace to fix a
+   word does not inflate the denominator. */
+const ttPrev = [];
+function ttCount(word){
+  const was = ttPrev[ttIdx] || '';
+  if (word.length > was.length) {
+    for (let i = was.length; i < word.length; i++) {
+      ttKeys += 1;
+      if (word[i] === (ttWords[ttIdx] || '')[i]) ttHits += 1;
+    }
+  }
+  ttPrev[ttIdx] = word;
+}
+
+if (ttSect && ttInput) {
+  ttInput.addEventListener('input', ttOnInput);
+  ttInput.addEventListener('blur', () => {
+    if (ttDone) return;
+    ttSetOverlay('Fig. 01 \u00b7 Typing', ttRunning ? 'Paused' : 'Ready',
+                 'Click here to get back to it', true);
+  });
+  ttInput.addEventListener('focus', () => { if (!ttDone) ttHideOverlay(); });
+  ttStage.addEventListener('mousedown', e => {
+    if (ttDone && e.target.closest('.tt-overlay')) return;
+    ttInput.focus();
+  });
+
+  document.querySelectorAll('.tt-mode').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tt-mode').forEach(x => x.classList.remove('is-on'));
+      b.classList.add('is-on');
+      ttDur = parseInt(b.dataset.dur, 10) || 30;
+      ttPrev.length = 0;
+      resetTyping(true);
+    });
+  });
+
+  /* Tab restarts, the way monkeytype does. Guarded on the section being
+     active so it cannot steal focus anywhere else on the site. */
+  document.addEventListener('keydown', e => {
+    if (!ttSect.classList.contains('active')) return;
+    if (e.key === 'Tab' || e.key === 'Escape') {
+      e.preventDefault();
+      ttPrev.length = 0;
+      resetTyping(true);
+    }
+  });
+
+  window.addEventListener('resize', () => { ttLineH = 0; ttPlaceCaret(); });
+  resetTyping();
+}
+
 
 resetDraw();
 routeFromHash();

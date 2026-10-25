@@ -232,6 +232,7 @@ redundant. `applySection()` resolves `[data-target="home"]` to the mark now, and
 
 A single-page app with no router library. Every `<section>` is a page; exactly one carries
 `.active`, the rest are `display:none`. Sections: `home`, `projects`, `project-detail`,
+`typing`,
 `formula-student`,
 `contact`, `cv`, `easter`.
 
@@ -587,7 +588,34 @@ under `prefers-reduced-motion`.
 **Contact form.** `handleForm()` validates and shows a "Message Sent ✓" confirmation.
 **It does not send anything** — no backend, no form service. See [Gotchas](#gotchas).
 
-**Easter egg.** The keylined triangle at the right of the footer opens `#easter`, a Snake
+**Easter eggs.** Two keylined marks sit together at the footer's right, in `.footer-eggs`.
+
+The **square** opens `#typing`, a typing test on monkeytype's model: words rendered as
+characters, a caret between them, space commits a word, backspace fixes only the live word,
+and the clock starts on the first keystroke rather than on load. Time mode at 15 / 30 / 60
+seconds; `Tab` restarts; best WPM in `localStorage` (`typeBest`).
+
+The numbers use monkeytype's definitions so they are comparable: a word is five characters,
+**wpm** counts only correct characters (including the space after a correct word), **raw**
+counts everything typed, and **accuracy** is correct keypresses over total. Verified against
+a hand calculation: 87 correct characters on a 30-second test gives `(87/5) / (30/60)` = 35.
+
+Text is real sentences chained from common English rather than shuffled word soup, lowercase
+and unpunctuated on purpose — capitals and punctuation change the keystroke set and make a
+WPM mean something different. Three colours carry every state: untyped `--fg-2`, correct
+`--fg`, wrong `--accent` under a hairline, extra characters the same at half opacity.
+
+All input comes through **one hidden full-bleed `<input>`** whose value mirrors the live
+word, diffed on `input`. On a phone that is what summons the keyboard and survives the IME;
+on desktop it is also why space does not scroll the page. Tapping anywhere on the stage
+focuses it, and losing focus dims the stage rather than silently dropping keystrokes.
+
+> **Mobile is a compromise, deliberately.** `autocorrect`, `autocapitalize`, `autocomplete`
+> and `spellcheck` are all off and the stage drops to two lines, but some Android keyboards
+> will still offer predictions, and tapping one inserts a whole word. It is good, not
+> bulletproof. Monkeytype itself is no better here.
+
+The **triangle** opens `#easter`, a Snake
 game on a 420×420 board. Fixed 130 ms timestep with interpolated rendering, WebAudio
 blips, and `localStorage` for best score (`snakeBest`) and the top five (`snakeScores`).
 50 points wins. Keyboard input is only captured while `#easter` is active.
