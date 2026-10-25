@@ -1275,7 +1275,28 @@
        the state: untyped is --fg-2, correct is --fg, wrong is --accent under
        a hairline. Vermillion goes to errors because it is the only chromatic
        colour and a mistake is the one thing that has to jump. */
-    .tt-wrap{display:flex;flex-direction:column;gap:0;max-width:1120px;margin:0 auto;}
+    .tt-wrap{display:flex;flex-direction:column;gap:0;max-width:1120px;margin:0 auto;position:relative;}
+
+    /* The round-end sweep, kept inside the game box rather than borrowing
+       the site's full-viewport .page-sweep. Same three bars, same stagger,
+       same keyframes: the travel is expressed in percentages of the layer's
+       own width, so the opaque window stays 301-671ms at any box size and
+       SWEEP_SWAP still lands behind the cover.
+
+       Raw brand colours here on purpose, exactly as .page-sweep-layer does:
+       the bars are brand chrome passing over the page, not a component that
+       should adopt the territory beneath them. */
+    .tt-sweep{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:20;}
+    .tt-sweep i{position:absolute;top:0;bottom:0;width:130%;left:-130%;display:block;will-change:transform;}
+    .tt-sweep i.a{background:var(--orange);}
+    .tt-sweep i.b{background:var(--paper);}
+    .tt-sweep i.c{background:var(--ink);}
+    .tt-sweep.is-on i.a{animation:pageSweep 900ms linear 0ms both;}
+    .tt-sweep.is-on i.b{animation:pageSweep 900ms linear 140ms both;}
+    .tt-sweep.is-on i.c{animation:pageSweep 900ms linear 280ms both;}
+    @media (prefers-reduced-motion: reduce){
+      .tt-sweep.is-on i{animation:none;}
+    }
 
     .tt-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
     .tt-mode{
@@ -2132,6 +2153,8 @@
    </div>
 
    <div class="tt-results" id="tt-results" hidden></div>
+
+   <div class="tt-sweep" id="tt-sweep" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
 
     <p class="sr-only" id="tt-live" aria-live="polite"></p>
   </div>
@@ -4172,18 +4195,22 @@ function ttStart(){
   ttPlaceCaret();
 }
 
-/* The same three-bar sweep navigate() uses, run in place so the summary
-   arrives the way a page does rather than appearing on top of the stage. */
+/* The same three-bar sweep navigate() uses, but run inside the game box
+   instead of over the whole viewport, so finishing a round wipes the test
+   and not the page. Its own lock, not isPageTransitioning: this sweep is
+   local and should neither block page navigation nor be blocked by it. */
+let ttSweeping = false;
 function ttSweep(then){
-  if (prefersReducedMotion || !pageSweep || isPageTransitioning) { then(); return; }
-  isPageTransitioning = true;
-  pageSweep.classList.remove('is-active');
-  void pageSweep.offsetWidth;
-  pageSweep.classList.add('is-active');
+  const el = $('tt-sweep');
+  if (prefersReducedMotion || !el || ttSweeping) { then(); return; }
+  ttSweeping = true;
+  el.classList.remove('is-on');
+  void el.offsetWidth;                      // restart the animation
+  el.classList.add('is-on');
   setTimeout(then, SWEEP_SWAP);
   setTimeout(() => {
-    pageSweep.classList.remove('is-active');
-    isPageTransitioning = false;
+    el.classList.remove('is-on');
+    ttSweeping = false;
   }, SWEEP_END);
 }
 

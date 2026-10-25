@@ -591,9 +591,21 @@ under `prefers-reduced-motion`.
 **Easter eggs.** Two keylined marks sit together at the footer's right, in `.footer-eggs`.
 
 The **square** opens `#typing`, a typing test on monkeytype's model: words rendered as
-characters, a caret between them, space commits a word, backspace fixes only the live word,
-and the clock starts on the first keystroke rather than on load. Time mode at 15 / 30 / 60
-seconds; `Tab` restarts; best WPM in `localStorage` (`typeBest`).
+characters, a caret between them, space commits a word, and the clock starts on the first
+keystroke rather than on load. Time mode at 15 / 30 / 60 seconds; `Tab` restarts; best WPM in
+`localStorage` (`typeBest`).
+
+Backspace walks back into **previous** words, not just the live one. The input only ever holds
+the current word, so an empty-value backspace produces no `input` event at all and has to be
+caught on `keydown`; it steps the index back, reloads that word's typed text and marks it
+already counted so retyping it does not charge accuracy twice.
+
+The summary is its own view, swapped in behind a three-bar sweep that runs **inside the game
+box** rather than borrowing the site's full-viewport `.page-sweep`. It reuses the same
+keyframes, stagger and `SWEEP_SWAP` timing: the travel is expressed in percentages of each
+layer's own width, so the opaque window stays 301—671 ms at any box size and the swap still
+lands behind the cover. It keeps its own lock, so an in-game sweep neither blocks page
+navigation nor is blocked by it.
 
 The numbers use monkeytype's definitions so they are comparable: a word is five characters,
 **wpm** counts only correct characters (including the space after a correct word), **raw**
