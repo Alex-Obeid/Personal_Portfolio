@@ -714,10 +714,17 @@
       border-top:2px solid var(--rule-strong);
       display:grid;grid-template-columns:auto 1fr;gap:0 28px;align-items:start;
     }
+    /* The page mark is the same icon the nav carries for that page, so the
+       header answers the link you clicked. It replaced an 01–04 numeral: the
+       count only existed in the markup, nothing on the home page showed it at
+       a legible size, and every new page meant renumbering the rest.
+       The stroke is heavier than the nav's 1.6 because this is set beside
+       Archivo Black at 4.4rem, where a hairline icon reads as a smudge. */
     .page-tag{
-      font-family:'Archivo Black',sans-serif;font-size:clamp(2.2rem,5vw,3.6rem);
-      line-height:.82;letter-spacing:-.04em;color:var(--accent);
-      grid-row:1/3;
+      width:clamp(2.4rem,5.4vw,4rem);height:clamp(2.4rem,5.4vw,4rem);
+      color:var(--accent);
+      fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+      grid-row:1/3;align-self:start;
     }
     .page-title{
       font-family:'Archivo Black',sans-serif;
@@ -1176,7 +1183,8 @@
     .cv-section{margin-bottom:52px;}
     .cv-section-title{font-family:'Archivo Black',sans-serif;font-size:clamp(1.3rem,3vw,2rem);letter-spacing:-.03em;text-transform:uppercase;color:var(--fg);border-top:2px solid var(--rule-strong);padding-top:12px;margin-bottom:24px;}
     .cv-entry{display:flex;gap:24px;margin-bottom:26px;border-top:1px solid var(--rule);padding-top:16px;}
-    .cv-year{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.14em;color:var(--fg-2);white-space:nowrap;padding-top:3px;min-width:170px;flex-shrink:0;}
+    .cv-year,.cv-key{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.14em;color:var(--fg-2);white-space:nowrap;padding-top:3px;min-width:170px;flex-shrink:0;}
+    .cv-key{text-transform:uppercase;}
     .cv-entry-title{font-family:'Archivo',sans-serif;font-weight:700;font-size:1.02rem;color:var(--fg);margin-bottom:4px;}
     .cv-entry-sub{font-family:'DM Mono',monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
     .cv-entry-desc{font-size:.88rem;line-height:1.65;color:var(--fg-2);}
@@ -1186,6 +1194,69 @@
     .skill-pill{padding:8px 13px;border:1px solid var(--rule-strong);font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg);transition:background var(--snap),color var(--snap),border-color var(--snap);display:inline-flex;align-items:center;gap:8px;}
     .skill-pill svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8;}
     .skill-pill:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+    /* Header meta for the CV page. Separated by gap alone: the row is longer
+       than the 700px measure, so it always wraps, and both a '·' and a
+       hairline divider would then be left dangling at the break. The two
+       links carry their own underline, which is what tells them from the two
+       plain facts beside them. */
+    .cv-ident{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;font-family:'DM Mono',monospace;font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);margin-bottom:26px;}
+    .cv-ident > *{display:inline-flex;align-items:center;gap:9px;}
+    /* The rule sits under the address, not under its mark, so the underline
+       goes on the inner span rather than on the inline-flex anchor box. */
+    .cv-ident svg{width:13px;height:13px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.72;}
+    .cv-ident a{color:var(--fg-2);text-decoration:none;transition:color var(--snap);}
+    .cv-ident a span{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;transition:text-decoration-color var(--snap);}
+    .cv-ident a:hover,.cv-ident a:focus-visible{color:var(--accent-text);outline:none;}
+    .cv-ident a:hover span,.cv-ident a:focus-visible span{text-decoration-color:var(--accent-text);}
+    .cv-lede{font-size:clamp(1rem,1.4vw,1.14rem);line-height:1.62;color:var(--fg);max-width:66ch;margin-bottom:46px;}
+    /* A sub-engagement inside an entry: a season of the Formula Student
+       programme, or one client's job inside a single post. The year column
+       belongs to the parent, so these carry their own dates on the right. */
+    .cv-nest{border-left:1px solid var(--rule);padding-left:16px;margin-top:18px;}
+    .cv-nest-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin-bottom:7px;}
+    .cv-nest-title{font-family:'Archivo',sans-serif;font-weight:700;font-size:.9rem;color:var(--fg);}
+    .cv-nest-meta{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2);}
+    .cv-dl{margin-top:52px;border-top:2px solid var(--rule-strong);padding-top:26px;}
+    /* The blurred page carries no border of its own — its ground is the same
+       cream the panel is on. The bar beneath it is the whole affordance, so
+       that is what inverts on hover and press. */
+    .cv-cover{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--fg);cursor:pointer;text-align:left;}
+    .cv-cover:focus-visible{outline:none;}
+    .cv-cover img{display:block;width:100%;height:auto;}
+    .cv-cover-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 20px;border:1px solid var(--rule-strong);font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;transition:background var(--snap),color var(--snap),border-color var(--snap);}
+    .cv-cover:hover .cv-cover-bar,.cv-cover:focus-visible .cv-cover-bar{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+    .cv-cover:active .cv-cover-bar{background:var(--fg);color:var(--bg);border-color:var(--fg);}
+    .cv-cover-note{margin-left:auto;letter-spacing:.14em;opacity:.62;}
+    .cv-cover-ico{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+
+    /* ══ CV DOWNLOAD PICKER ══
+       A modal over whatever is behind it, so the panel takes the ink
+       territory: it reads as a layer without needing a shadow to say so.
+       z-index sits above the nav (300) and below the paper grain (9999), so
+       the grain still passes over it like it does the rest of the page. */
+    .cvp{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:24px;touch-action:none;}
+    .cvp[hidden]{display:none;}
+    .cvp-scrim{position:absolute;inset:0;background:rgba(10,10,10,.72);animation:cvpFade .18s ease-out;}
+    /* overscroll-behavior is what stops a wheel inside the panel from chaining
+       out to the document once the panel hits its end — see openCvPicker. */
+    .cvp-panel{position:relative;width:min(560px,100%);max-height:calc(100vh - 48px);overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--fg);border:1px solid var(--rule-strong);padding:40px 36px 32px;animation:cvpRise .22s cubic-bezier(.4,0,.2,1);}
+    .cvp-kicker{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-text);margin-bottom:14px;}
+    .cvp-title{font-family:'Archivo Black',sans-serif;font-size:clamp(1.6rem,4vw,2.1rem);letter-spacing:-.03em;text-transform:uppercase;line-height:1;color:var(--fg);}
+    .cvp-sub{font-size:.9rem;line-height:1.6;color:var(--fg-2);margin:14px 0 28px;max-width:46ch;}
+    .cvp-opts{display:flex;flex-direction:column;gap:12px;}
+    .cvp-opt{display:flex;align-items:center;gap:18px;padding:18px 20px;border:1px solid var(--rule-strong);text-decoration:none;color:var(--fg);transition:background var(--snap),color var(--snap),border-color var(--snap);}
+    .cvp-opt:hover,.cvp-opt:focus-visible{background:var(--accent);color:var(--on-accent);border-color:var(--accent);outline:none;}
+    .cvp-opt:active{background:var(--fg);color:var(--bg);border-color:var(--fg);}
+    .cvp-opt-num{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.14em;opacity:.55;flex-shrink:0;}
+    .cvp-opt-body{display:block;flex:1;}
+    .cvp-opt-title{display:block;font-family:'Archivo Black',sans-serif;font-size:1.02rem;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:5px;}
+    .cvp-opt-desc{display:block;font-size:.78rem;line-height:1.55;opacity:.74;}
+    .cvp-opt-ico{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+    .cvp-x{position:absolute;top:14px;right:14px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule);background:transparent;color:var(--fg);cursor:pointer;transition:background var(--snap),color var(--snap),border-color var(--snap);}
+    .cvp-x:hover,.cvp-x:focus-visible{background:var(--accent);color:var(--on-accent);border-color:var(--accent);outline:none;}
+    .cvp-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}
+    @keyframes cvpFade{from{opacity:0}to{opacity:1}}
+    @keyframes cvpRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 
@@ -1480,7 +1551,15 @@
       .page-header{padding-left:16px;margin-bottom:36px;}
       .contact-wrap{grid-template-columns:1fr;gap:34px;}
       .cv-entry{flex-direction:column;gap:8px;}
-      .cv-year{min-width:0;padding-top:0;}
+      .cv-year,.cv-key{min-width:0;padding-top:0;}
+      .cv-ident{flex-direction:column;align-items:flex-start;gap:7px;}
+      .cv-nest-head{justify-content:flex-start;}
+      .cvp{padding:16px;}
+      .cvp-panel{padding:32px 20px 24px;max-height:calc(100vh - 32px);}
+      .cvp-opt{padding:16px;gap:14px;}
+      .cv-cover-bar{padding:14px 16px;}
+      .cv-cover-note{margin-left:0;order:3;flex-basis:100%;}
+      .cv-cover-ico{order:2;margin-left:auto;}
       .detail-hero{aspect-ratio:4/3;margin-bottom:34px;}
       .detail-body{font-size:.92rem;line-height:1.75;}
 
@@ -1496,6 +1575,7 @@
     @media (prefers-reduced-motion: reduce){
       .nav-logo,.nav-links li,.home-text .home-tag,.home-text .home-name,.home-text .home-divider,.home-text .home-bio,.home-text .edit-hint,.home-text .cta-row{animation:none !important;opacity:1 !important;transform:none !important;}
       .page-sweep{display:none;}
+      .cvp-scrim,.cvp-panel{animation:none;}
     }
 
   </style>
@@ -1685,7 +1765,7 @@
 <!-- PROJECTS — masonry scatter -->
 <section id="projects">
   <div class="page-header fade-in">
-    <div class="page-tag">02</div>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.1 4.1 0 0 0-5.5 5.5l-5.3 5.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l5.3-5.3a4.1 4.1 0 0 0 5.5-5.5l-2.3 2.3-2.3-.9-.9-2.3z"/></svg>
     <h2 class="page-title">Personal Projects</h2>
   </div>
 
@@ -1956,12 +2036,19 @@
 <!-- CONTACT -->
 <section id="contact" data-territory="ink">
   <div class="page-header fade-in">
-    <div class="page-tag">03</div>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.9 3.6h3l1.2 4.3-1.9 1.9a14.9 14.9 0 0 0 5 5l1.9-1.9 4.3 1.2v3A1.9 1.9 0 0 1 18.5 19C10.5 19 4 12.5 4 4.5a1.9 1.9 0 0 1 2.9-1.9z"/></svg>
     <h2 class="page-title">Contact</h2>
   </div>
   <div class="contact-wrap fade-in" style="animation-delay:.1s">
     <div class="contact-info">
       <p>Have a project in mind, want to collaborate, or just want to say hi? Fill out the form or reach out directly.</p>
+      <!-- University address first, the same order the CV header uses. -->
+      <div class="contact-item">
+        <div class="contact-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        alex.obeid@lau.edu
+      </div>
       <div class="contact-item">
         <div class="contact-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -1984,70 +2071,194 @@
   </div>
 </section>
 
-<!-- CV -->
+<!-- CV
+     Mirrors docs/Resume/Alex_Obeid_Resume_General.docx, section for section.
+     The general CV is the one the page transcribes; the motorsport version is
+     a reordering of the same work and is offered only as a download. Edit the
+     .docx, rerun tools/build-resume-pdfs.py, then bring the copy across here. -->
 <section id="cv">
   <div class="page-header fade-in">
-    <div class="page-tag">04</div>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h6M10 15h6M10 18h4"/></svg>
     <h2 class="page-title">Curriculum Vitae</h2>
   </div>
   <div class="cv-wrap fade-in" style="animation-delay:.1s">
+    <!-- The marks the CV header carries, redrawn as hairlines: the document
+         sets them as solid glyphs, which would be the only filled chrome on
+         the site. The pin, the envelope and the LinkedIn square are the same
+         paths the contact page and the footer already use. -->
+    <div class="cv-ident">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>Mechanical Engineering Student</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Beirut, Lebanon</span>
+      <a href="mailto:alexobeid2006@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg><span>alexobeid2006@gmail.com</span></a>
+      <a href="https://www.linkedin.com/in/alex-obeid/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6"/><circle cx="8" cy="7.5" r=".9"/><path d="M12 16v-3.2c0-1.4.8-2.3 2-2.3s2 .9 2 2.3V16"/></svg><span>linkedin.com/in/alex-obeid</span></a>
+    </div>
+    <p class="cv-lede">Mechanical engineering student at the Lebanese American University with experience in Formula Student, vehicle dynamics, CNC machining, and complex, simulation-driven design.</p>
+
     <div class="cv-section">
-      <div class="cv-section-title">Experience</div>
+      <div class="cv-section-title">Projects</div>
       <div class="cv-entry">
-        <div class="cv-year">2026 June — August</div>
+        <div class="cv-year">2025 — Present</div>
         <div class="cv-entry-body">
-          <div class="cv-entry-title">Paid Internship</div>
-          <div class="cv-entry-sub">LAU Industrial Hub</div>
-          <ul class="cv-entry-list">
-            <li>Automated CATIA-to-STEP conversion for robotic assembly files used in a Volvo automotive assembly line through the SolidWorks API.</li>
-            <li>Built Python scripts to extract, classify, and identify parts in Excel, then batch-convert to STEP and generate operator-focused animations for troubleshooting.</li>
-            <li>Designed a plastic PET box for SOLER crackers using design for manufacturing (DFM), including mold design and production-ready output.</li>
-          </ul>
+          <div class="cv-entry-title">Formula Student Team</div>
+          <div class="cv-entry-sub">Lebanese American University</div>
+          <div class="cv-entry-desc">Targeting Formula Student UK (FSUK) 2027.</div>
+          <div class="cv-nest">
+            <div class="cv-nest-head">
+              <span class="cv-nest-title">Prototype Design Year</span>
+              <span class="cv-nest-meta">2025 — 2026 · 2 Members</span>
+            </div>
+            <ul class="cv-entry-list">
+              <li>Designed a parametric tubular chassis in SolidWorks to Formula Student rule compliance.</li>
+              <li>Generated torque curves comparing the Honda CBR600RR and Yamaha R6 for engine and final drive selection.</li>
+              <li>Modeled the full powertrain (engine, drive gears, axles, hubs, wheels) and selected tripod/Rzeppa CV joints.</li>
+              <li>Designed a rule-compliant rack-and-pinion steering system with double U-joints and quick release, and selected its components.</li>
+            </ul>
+          </div>
+          <div class="cv-nest">
+            <div class="cv-nest-head">
+              <span class="cv-nest-title">Wheel Assembly Design Lead</span>
+              <span class="cv-nest-meta">2026 — Present · 14 Members</span>
+            </div>
+            <ul class="cv-entry-list">
+              <li>Computed tire forces for cornering, braking, bump and combined cases using vehicle dynamics in MATLAB.</li>
+              <li>Designing the hubs, uprights, brake discs and full wheel assembly in SolidWorks.</li>
+              <li>Validating parts with FEA and cutting mass through topology optimization in SolidWorks.</li>
+              <li>Designing hubs and uprights for CNC machining from 7075 aluminum.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
+
+    <div class="cv-section">
+      <div class="cv-section-title">Work Experience</div>
+      <div class="cv-entry">
+        <div class="cv-year">Summer 2026</div>
+        <div class="cv-entry-body">
+          <div class="cv-entry-title">CAD Specialist</div>
+          <div class="cv-entry-sub">Industrial Hub · Lebanese American University</div>
+          <div class="cv-nest">
+            <div class="cv-nest-head">
+              <span class="cv-nest-title">Automotive Plant Troubleshooting Automation</span>
+              <span class="cv-nest-meta">ALFA-ITG · Detroit, USA</span>
+            </div>
+            <ul class="cv-entry-list">
+              <li>Contributed to the automation of machine troubleshooting.</li>
+              <li>Built a Python and SolidWorks API pipeline to batch-convert CATIA tooling files into SolidWorks.</li>
+              <li>Designed a classification system so new part categories can be added without code changes.</li>
+            </ul>
+          </div>
+          <div class="cv-nest">
+            <div class="cv-nest-head">
+              <span class="cv-nest-title">PET Packaging Box</span>
+              <span class="cv-nest-meta">Soler’s · Lebanon</span>
+            </div>
+            <ul class="cv-entry-list">
+              <li>Designed a vacuum-formed PET box from client requirements, working directly with the client.</li>
+              <li>Applied design for manufacturing (DFM) principles and produced technical drawings.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="cv-section">
       <div class="cv-section-title">Education</div>
       <div class="cv-entry">
-        <div class="cv-year">2024 — 2029</div>
+        <div class="cv-year">2024 — 2028</div>
         <div class="cv-entry-body">
-          <div class="cv-entry-title">Mechanical Engineering</div>
-          <div class="cv-entry-sub">Lebanese American University · Lebanon</div>
-          <div class="cv-entry-desc">Field of study, notable projects, or distinctions.</div>
+          <div class="cv-entry-title">B.E. in Mechanical Engineering</div>
+          <div class="cv-entry-sub">Lebanese American University · Byblos, Lebanon</div>
+          <div class="cv-entry-desc">Expected Fall 2028.</div>
         </div>
       </div>
     </div>
+
     <div class="cv-section">
       <div class="cv-section-title">Skills</div>
-      <div class="skills-row">
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l4-6 4 3 6-9"/></svg>FEA</div>
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-2.5 6 2.5 9 0s6 2.5 9 0M3 15c3-2.5 6 2.5 9 0s6 2.5 9 0"/></svg>CFD</div>
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c2-9 14-9 16 0"/><circle cx="4" cy="17" r="1.6"/><circle cx="12" cy="10.2" r="1.6"/><circle cx="20" cy="17" r="1.6"/></svg>Surface Modelling</div>
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="7" r="2"/><path d="M8.5 15.5l7-7"/></svg>Kinematics</div>
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M12 15v6M7 10l5 5 5-5"/></svg>Vehicle Dynamics</div>
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v9l-3 4-3-4V3zM4 21h16"/></svg>CNC (Mill, Turning &amp; 5-Axis)</div>
+      <div class="cv-entry">
+        <div class="cv-key">Machining</div>
+        <div class="cv-entry-body">
+          <div class="skills-row">
+            <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h4v-4h4v-4h4V6h6"/></svg>CAM</div>
+            <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v9l-3 4-3-4V3zM4 21h16"/></svg>CNC Machining (Turning &amp; Milling)</div>
+          </div>
+        </div>
+      </div>
+      <div class="cv-entry">
+        <div class="cv-key">Design</div>
+        <div class="cv-entry-body">
+          <div class="skills-row">
+            <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/></svg>CAD</div>
+            <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18l4-6 4 3 6-9"/></svg>FEA</div>
+            <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><circle cx="12" cy="12" r="3.4"/></svg>Topology Optimization</div>
+          </div>
+        </div>
+      </div>
+      <div class="cv-entry">
+        <div class="cv-key">Automotive</div>
+        <div class="cv-entry-body">
+          <div class="skills-row">
+            <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6M12 15v6M7 10l5 5 5-5"/></svg>Vehicle Dynamics</div>
+            <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-2.5 6 2.5 9 0s6 2.5 9 0M3 15c3-2.5 6 2.5 9 0s6 2.5 9 0"/></svg>CFD</div>
+          </div>
+        </div>
       </div>
     </div>
+
     <div class="cv-section">
       <div class="cv-section-title">Software</div>
       <div class="skills-row">
         <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 16h10M4 8h12"/></svg>SolidWorks</div>
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Fusion 360</div>
+        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Autodesk Fusion</div>
         <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.6"/><path d="M12 6.1L7 20M12 6.1L17 20M9 15h6"/></svg>AutoCAD</div>
-        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h14M8 14l2-4 3 3 3-5"/></svg>MATLAB</div>
+        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18h14M8 14l2-4 3 3 3-5"/></svg>MATLAB / Simulink</div>
+        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="3.2"/><path d="M13 8.6c3 .9 5 2.2 7 3.4M13 15.4c3-.9 5-2.2 7-3.4"/></svg>ANSYS Fluent</div>
         <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4M13.5 6l-3 12"/></svg>Python</div>
+        <div class="skill-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 10h16M10 5v14"/></svg>Microsoft Excel</div>
       </div>
     </div>
-    <div style="margin-top:40px">
-      <button class="btn btn-primary" onclick="window.print()">Download / Print CV</button>
+
+    <div class="cv-section">
+      <div class="cv-section-title">Additional</div>
+      <div class="cv-entry">
+        <div class="cv-key">Certifications</div>
+        <div class="cv-entry-body">
+          <ul class="cv-entry-list">
+            <li>Certified SolidWorks Associate (CSWA), Dassault Systèmes.</li>
+            <li>Crash Course on Python, Google.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cv-entry">
+        <div class="cv-key">Languages</div>
+        <div class="cv-entry-body">
+          <div class="cv-entry-desc">Arabic C2 · English C2 · French C1</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- The cover is the first page of the CV itself, blurred: it says what is
+         on the other side of the click without giving the document away. Its
+         ground is exactly --paper, so the sheet floats on the page rather than
+         sitting in a box. A button may only hold phrasing content, hence the
+         spans. -->
+    <div class="cv-dl">
+      <button class="cv-cover" type="button" aria-haspopup="dialog" onclick="openCvPicker(this)">
+        <img src="images/blurred-resume.png" alt="The first page of the CV, blurred" loading="lazy">
+        <span class="cv-cover-bar">
+          <span class="cv-cover-label">Download CV</span>
+          <span class="cv-cover-note">Two versions, both PDF</span>
+          <svg class="cv-cover-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>
+        </span>
+      </button>
     </div>
   </div>
 </section>
-
 <!-- EASTER EGG — SNAKE -->
 <section id="easter" data-territory="ink">
   <div class="page-header fade-in">
-    <div class="page-tag">??</div>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6 21.6 20.4H2.4Z"/></svg>
     <h2 class="page-title">You pressed it.</h2>
   </div>
   <div class="snake-wrap">
@@ -2082,7 +2293,7 @@
 <!-- TYPING TEST — second easter egg, reached from the square in the footer. -->
 <section id="typing" data-territory="ink">
   <div class="page-header fade-in">
-    <div class="page-tag">??</div>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/></svg>
     <h2 class="page-title">Type it out.</h2>
   </div>
 
@@ -2133,6 +2344,7 @@
   <div class="footer-row">
     <div class="footer-links">
       <a href="https://www.linkedin.com/in/alex-obeid/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="footer-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6"/><circle cx="8" cy="7.5" r=".9"/><path d="M12 16v-3.2c0-1.4.8-2.3 2-2.3s2 .9 2 2.3V16"/></svg><span>LinkedIn</span></a>
+      <a href="mailto:alex.obeid@lau.edu"><svg class="footer-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg><span>alex.obeid@lau.edu</span></a>
       <a href="mailto:alexobeid2006@gmail.com"><svg class="footer-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg><span>alexobeid2006@gmail.com</span></a>
     </div>
     <div class="footer-copy">© 2026 Alex Obeid. All rights reserved.</div>
@@ -2146,6 +2358,47 @@
     </div>
   </div>
 </footer>
+
+<!-- CV DOWNLOAD PICKER
+     There are two CVs, and which one a visitor wants depends on why they came:
+     a motorsport team should leave with the motorsport version, anyone else
+     with the general one. Rather than guess from a referrer, the button asks.
+
+     It lives at body level, not inside #cv, because it is position:fixed and
+     the section's .fade-in animates a transform — an animating ancestor would
+     become its containing block and pin the overlay to the panel instead of
+     the viewport. Both files are real PDFs under cv/, exported from the .docx
+     sources by tools/build-resume-pdfs.py; `download` forces a save rather
+     than handing the browser's own PDF viewer a new tab. -->
+<div class="cvp" id="cv-picker" role="dialog" aria-modal="true" aria-labelledby="cvp-title" aria-describedby="cvp-sub" hidden>
+  <div class="cvp-scrim" data-cvp-close></div>
+  <div class="cvp-panel" data-territory="ink">
+    <button class="cvp-x" type="button" data-cvp-close aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="cvp-kicker">Curriculum Vitae · PDF</div>
+    <h3 class="cvp-title" id="cvp-title">Which version?</h3>
+    <p class="cvp-sub" id="cvp-sub">The same work, ordered for a different reader.</p>
+    <div class="cvp-opts">
+      <a class="cvp-opt" href="cv/alex-obeid-cv-general.pdf" download="Alex-Obeid-CV-General.pdf" data-cvp-pick>
+        <span class="cvp-opt-num">01</span>
+        <span class="cvp-opt-body">
+          <span class="cvp-opt-title">General</span>
+          <span class="cvp-opt-desc">Design, machining and simulation across the whole of the work. The one to take for most roles.</span>
+        </span>
+        <svg class="cvp-opt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>
+      </a>
+      <a class="cvp-opt" href="cv/alex-obeid-cv-motorsport.pdf" download="Alex-Obeid-CV-Motorsport.pdf" data-cvp-pick>
+        <span class="cvp-opt-num">02</span>
+        <span class="cvp-opt-body">
+          <span class="cvp-opt-title">Motorsport</span>
+          <span class="cvp-opt-desc">Formula Student, vehicle dynamics and wheel assembly lead first. For motorsport and automotive teams.</span>
+        </span>
+        <svg class="cvp-opt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ═══════════════════════════════════════
@@ -2547,6 +2800,7 @@ function applySection(target, options = {}) {
     }
   }
   setNavOpen(false);
+  if (typeof closeCvPicker === 'function') closeCvPicker();
   window.scrollTo(0, 0);
   if (typeof syncSmoothScroll === 'function') { syncSmoothScroll(); }
   if (typeof updateNavTerritory === 'function') { updateNavTerritory(); }
@@ -3034,6 +3288,75 @@ function handleForm(e) {
   }, 3000);
 }
 
+/* ═══════════════════════════════════════
+   CV DOWNLOAD PICKER
+   Two CVs exist, so the button asks which one instead of guessing from a
+   referrer. Both targets are ordinary links with `download`, so the file is
+   saved rather than opened in the browser's PDF viewer, and the dialog has
+   nothing to do once one is clicked.
+═══════════════════════════════════════ */
+const cvPicker = document.getElementById('cv-picker');
+let cvPickerOpener = null;
+
+const cvPickerIsOpen = () => !!cvPicker && !cvPicker.hidden;
+const cvPickerStops = () =>
+  cvPicker ? [].slice.call(cvPicker.querySelectorAll('a[href],button')) : [];
+
+function openCvPicker(opener) {
+  if (!cvPicker) return;
+  cvPickerOpener = opener || null;
+  cvPicker.hidden = false;
+  // Straight to the first choice, not to the close button that precedes it in
+  // the markup: it sits in the corner, so it is last in reading order.
+  const first = cvPicker.querySelector('[data-cvp-pick]');
+  if (first) first.focus();
+}
+
+function closeCvPicker() {
+  if (!cvPicker || cvPicker.hidden) return;
+  cvPicker.hidden = true;
+  if (cvPickerOpener && document.contains(cvPickerOpener)) cvPickerOpener.focus();
+  cvPickerOpener = null;
+}
+
+if (cvPicker) {
+  cvPicker.addEventListener('click', e => {
+    if (e.target.closest('[data-cvp-close]') || e.target.closest('[data-cvp-pick]')) {
+      closeCvPicker();
+    }
+  });
+
+  /* The momentum scroller preventDefaults every wheel on the page and eases
+     the document position itself, so without this the page would glide along
+     behind the modal. stopPropagation keeps the event off its window
+     listener; outside the panel the default is cancelled as well, for touch
+     and reduced motion, where that scroller never runs. Inside the panel the
+     wheel is left alone so a short viewport can scroll it, and
+     overscroll-behavior:contain is what keeps that from chaining to the page
+     at either end. */
+  cvPicker.addEventListener('wheel', e => {
+    e.stopPropagation();
+    const t = e.target;
+    if (!(t && typeof t.closest === 'function' && t.closest('.cvp-panel'))) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('keydown', e => {
+    if (!cvPickerIsOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeCvPicker(); return; }
+    if (e.key !== 'Tab') return;
+    // Focus is kept inside the dialog: it covers the page, so a tab that
+    // landed on the nav behind it would move focus somewhere invisible.
+    const stops = cvPickerStops();
+    if (!stops.length) return;
+    const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement === edge || !cvPicker.contains(document.activeElement)) {
+      e.preventDefault();
+      (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+    }
+  });
+}
 /* ═══════════════════════════════════════
    SNAKE GAME
 ═══════════════════════════════════════ */

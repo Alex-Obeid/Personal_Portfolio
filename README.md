@@ -13,7 +13,7 @@ at poster scale, flat colour blocking, hairline rules, and no depth effects anyw
 </tr>
 <tr>
 <td><b>Pages</b></td><td>6 sections, hash-routed, no router library</td>
-<td><b>Build</b></td><td>None. Four optional Python asset scripts.</td>
+<td><b>Build</b></td><td>None. Five optional Python asset scripts.</td>
 </tr>
 </table>
 
@@ -72,9 +72,10 @@ Apply with `data-territory="vermillion"` or `="ink"` on any element.
 | `design-system/` | Generated Claude Design bundle — 23 preview cards, `tokens.css`, `system.css` |
 | `design-system-components/` | Delivered component library — 17 graphics + `GRAPHICS-SPEC.md` |
 | `icons/` | Every app icon. `favicon.svg` is the hand-drawn source — AO monogram, A over O, vermillion dot in the counter. The rest (`favicon.ico`, `apple-touch-icon.png`, `icon-512.png`, `favicon-{16,32,48}.png`) are generated from the mark's geometry. |
-| `images/` | Headshot, Planetary Gearbox photography, and the company logos + generated `masks/` (inlined into the page — the files are the inspectable copy) |
-| `docs/` | This README's banner and palette strip |
-| `tools/` | Four generators — see below |
+| `images/` | Headshot, Planetary Gearbox photography, `blurred-resume.png` (the CV page's download cover), and the company logos + generated `masks/` (inlined into the page — the files are the inspectable copy) |
+| `docs/` | This README's banner and palette strip, and `Resume/` — the two CV sources as Word documents |
+| `cv/` | The two CVs as PDFs, general and motorsport, generated from `docs/Resume/`. What the CV page's download picker serves |
+| `tools/` | Five generators — see below |
 | `.claude/launch.json` | Local dev-server config (git-ignored) |
 
 Everything except the fonts — icons, paper grain, loading animation, all artwork, the
@@ -91,6 +92,7 @@ python tools/build-design-system.py   # → design-system/   (23 cards + stylesh
 python tools/build-icons.py           # → icons/ · 5 PNGs + favicon.ico
 python tools/build-banner.py          # → docs/banner.png + palette.png
 python tools/build-logo-masks.py      # → images/company-logos/masks/ + the .lg-* block
+python tools/build-resume-pdfs.py     # → cv/ · both CVs as PDF (needs Word)
 ```
 
 ---
@@ -108,7 +110,7 @@ Then open `http://localhost:5500/index.html`.
 ## Deploying
 
 Served from `main`. Any static host works — GitHub Pages, Netlify, Cloudflare Pages, plain
-FTP. Upload `index.html`, `icons/` and `images/`, preserving folder structure **and
+FTP. Upload `index.html`, `icons/`, `images/` and `cv/`, preserving folder structure **and
 file-name casing** ([why](#gotchas)).
 
 > [!NOTE]
@@ -281,6 +283,32 @@ matters: the wrapper-transform approach most smooth-scroll libraries use would b
 `html { scroll-behavior: auto }` is deliberate; native smooth scrolling fights the loop.
 Touch is excluded (`pointer:fine`) — phones already have native momentum — and the whole
 thing is off under `prefers-reduced-motion`.
+
+### Page headers
+
+Every inner page opens with `.page-header` — a two-column grid holding a vermillion **mark**
+and the page title. The mark is an `<svg class="page-tag">` carrying **the same icon the nav
+uses for that page**: the wrench for Personal Projects, the handset for Contact, the document
+for Curriculum Vitae. The two easter eggs take the triangle and the square from
+`.footer-eggs`, which are the marks you pressed to get there.
+
+> [!IMPORTANT]
+> **It used to be an `01`-`04` numeral, and numbers are not to go back.** Three things were
+> wrong with the count: it only ever existed in the markup, so nothing verified it; the home
+> page's own numbering is `.spec-mark` at `.54rem` in `--fg-2`, far too small to read, so the
+> series never announced itself as a series; and adding a page meant renumbering every page
+> after it. The icon has none of those problems — a new page brings its own mark and nothing
+> else moves.
+
+Two numbers are deliberate. The stroke is **`2.4`** rather than the nav's `1.6`, because the
+mark is set beside Archivo Black at 4.4rem and a hairline icon reads as a smudge at that
+scale. The box is **`clamp(2.4rem,5.4vw,4rem)`**, tuned so the artwork lands at about the
+title's cap height — the icons each fill their 24-unit viewBox differently, so this was set
+by eye against the wrench, which is the most compact of them.
+
+`color:var(--accent)` and `stroke:currentColor` are what carry it across grounds: on the ink
+territory of Contact and the easter eggs the accent is still vermillion, and on a vermillion
+panel it would resolve to ink without the markup changing.
 
 ### Section slivers
 
@@ -649,6 +677,67 @@ not by a fourth colour** — the only vermillion on the board is the food.
 
 </details>
 
+<details>
+<summary><b>CV page — two CVs, and the picker that chooses between them</b></summary>
+
+<br>
+
+The page transcribes **`docs/Resume/Alex_Obeid_Resume_General.docx`**, section for section:
+the summary, Projects, Work Experience, Education, Skills, Software and Additional. Edit the
+`.docx` first and bring the copy across, rather than the other way round — the file is what
+gets sent to people, and a page that has drifted from it is worse than one that is a week
+behind.
+
+Two structures carry the nesting the CV has and the original page did not:
+
+| Hook | Is |
+| --- | --- |
+| `.cv-key` | The left column again, but for a label rather than a date. Shares `.cv-year`'s rule and only adds the uppercasing, so the two columns line up at the same 170px |
+| `.cv-nest` | A sub-engagement inside an entry: a Formula Student season, or one client's job inside a single post. Hairline on the left, its own dates or client on the right, because the year column belongs to the parent |
+
+**There are two CVs**, and which one a visitor wants depends on why they came: a motorsport
+team should leave with the motorsport version, anyone else with the general one. Rather than
+guess from a referrer, **the cover asks**. The page ends on `.cv-cover`, a button whose face
+is `images/blurred-resume.png` — the first page of the CV itself, blurred, so it says what is
+behind the click without giving the document away. Its ground is exactly `--paper`, so the
+sheet floats on the panel rather than sitting in a box, and the hairline bar beneath it is
+the whole affordance: that is what inverts on hover and press, not the picture.
+
+`openCvPicker()` shows `#cv-picker`, a
+modal whose panel takes `data-territory="ink"` — it reads as a layer because it is a
+different ground, not because of a shadow.
+
+Both options are ordinary `<a download>` pointing at real PDFs in `cv/`, so the file is saved
+rather than handed to the browser's PDF viewer, and the name that lands in the visitor's
+downloads folder (`Alex-Obeid-CV-General.pdf`) comes from the `download` attribute, not from
+the lowercase kebab-case name on disk.
+
+Three things about it are deliberate:
+
+- **The markup lives at body level, not inside `#cv`.** The dialog is `position:fixed` and
+  the section's `.fade-in` animates a transform; an animating ancestor becomes a containing
+  block, which would pin the overlay to the panel instead of the viewport.
+- **The wheel is caught on the dialog and `stopPropagation`ed**, which is what keeps the
+  page from gliding along behind it: the momentum scroller eases the document position from
+  its own `window` listener, so cancelling the default alone would not have been enough.
+  Inside the panel the wheel is left alone, for a viewport too short to show it whole, and
+  `overscroll-behavior:contain` stops that from chaining out to the page at either end.
+- **Escape closes it, Tab cycles inside it, and focus returns to the button.** The dialog
+  covers the page, so a tab that reached the nav behind it would move focus somewhere
+  invisible.
+
+`applySection()` closes the picker on any navigation, the same line as `setNavOpen(false)`.
+
+> [!IMPORTANT]
+> **The PDFs are generated, not hand-made.** `python tools/build-resume-pdfs.py` drives
+> Microsoft Word over COM and exports both `.docx` sources into `cv/`, so the download is
+> exactly what Word's own *Save as PDF* produces. Rerun it after editing a `.docx` or the
+> site will keep serving the old one. It is Windows + Word only; without them, export the
+> two by hand under the same names.
+
+</details>
+
+
 ---
 
 ## Projects
@@ -916,7 +1005,7 @@ over again. Without it the rail could only be moved by dragging its scrollbar.
 | **The contact form is decorative** | Wire it to Formspree / Web3Forms / a `mailto:` fallback, or replace it with the footer email link. |
 | **The home bio is `contenteditable`** | Visitors can type over it; edits save nowhere. A leftover from the original template. |
 | **Project cards are `<div onclick>`** | Not keyboard-reachable, not announced as interactive. The home gallery's titles and the spotlight banner are real `<button>`s for this reason; the masonry cards still need it. |
-| **No print stylesheet** | The CV's "Download / Print CV" calls `window.print()` and prints the screen styles as-is. |
+| **No print stylesheet** | Nothing calls `window.print()` any more — the CV page offers the two PDFs instead — but a visitor who prints the page from the browser still gets the screen styles. |
 | **Images are unoptimised** | `main-render.png` alone is ~595 KB; `images/` is ~1.1 MB. WebP at sensible dimensions would cut that substantially. |
 
 ---

@@ -20,13 +20,14 @@ section you need rather than reading them whole** — the same goes for `index.h
 python -m http.server 5500
 ```
 
-There is no build, lint or test command. Four optional generators:
+There is no build, lint or test command. Five optional generators:
 
 ```bash
 python tools/build-icons.py           # → icons/ · 5 PNGs + favicon.ico
 python tools/build-logo-masks.py      # → images/company-logos/masks/ + writes into index.html
 python tools/build-design-system.py   # → design-system/ (23 preview cards + stylesheets)
 python tools/build-banner.py          # → docs/banner.png + palette.png
+python tools/build-resume-pdfs.py     # → cv/ · both CVs as PDF (needs Word)
 ```
 
 **Edit the generator, never its output.** `build-logo-masks.py` is the one that writes *into*
@@ -116,6 +117,21 @@ The whole hover contract is gated behind `.proj-brick:not(.is-wip)`, so a card t
 be opened does not invert, lift its CTA or wipe in its accent bar. Add the gate to any new
 `.proj-brick:hover` or `:active` rule, or a dead card will start pretending to be live.
 
+### Page headers
+
+Every inner page opens with `.page-header`: a vermillion **mark** in the left column, the
+title beside it. The mark is the same icon the nav carries for that page, so the header
+answers the link you clicked; the two easter eggs take the triangle and the square from
+`.footer-eggs` for the same reason.
+
+It used to be an `01`-`04` numeral. **Do not put numbers back.** The count existed only in
+the markup, the home page never showed its own numbers at a legible size (`.spec-mark` is
+`.54rem` in `--fg-2`), so the system never read as one, and every new page meant
+renumbering the rest. A new page now adds its icon and nothing else moves.
+
+The stroke is `2.4`, not the nav's `1.6`, and the box is `clamp(2.4rem,5.4vw,4rem)`: this
+sits beside Archivo Black at 4.4rem, where a hairline icon reads as a smudge.
+
 ### Section slivers
 
 The numbers are not in the markup. Each mark is an empty `<span class="spec-mark"
@@ -156,6 +172,28 @@ back button at the programme instead of the projects list. It lives on the entry
 than being passed into `openProject()` so that a reload straight onto `#project-detail/<n>`
 still comes back to the right place. `RETURN_LABELS` maps the parent id to the button's
 wording.
+
+### The CV page
+
+`#cv` transcribes **`docs/Resume/Alex_Obeid_Resume_General.docx`**, section for section.
+The `.docx` is the source: edit it, then bring the copy across. `.cv-key` is the left
+column used for a label instead of a date (it shares `.cv-year`'s rule), and `.cv-nest`
+is a sub-engagement inside an entry — an FS season, one client's job inside a post —
+hairline on the left, its own dates or client on the right.
+
+**There are two CVs and the cover asks which.** The page ends on `.cv-cover`, a button
+faced with `images/blurred-resume.png` — the CV's own first page, blurred. That image's
+ground is exactly `--paper`, so it carries no frame; the hairline bar beneath it is the
+affordance and the only thing that inverts. `openCvPicker()` shows
+`#cv-picker`, a body-level modal; both choices are `<a download>` pointing at real PDFs
+in `cv/`, written by `tools/build-resume-pdfs.py` from the two `.docx` sources. **Rerun
+that script after editing a resume** or the site keeps serving the old PDF.
+
+The dialog's markup is at body level, not inside `#cv`, because it is `position:fixed`
+and the section's `.fade-in` animates a transform — an animating ancestor would become
+its containing block. It catches `wheel` and calls `stopPropagation()`: the momentum
+scroller eases the document from its own `window` listener, so cancelling the default
+alone would still have let the page glide behind the modal.
 
 ### Easter eggs
 
@@ -237,6 +275,8 @@ Everything described here is on `main` and has been checked in a browser.
 - Five project cards and a Formula Student programme section
 - **Wheel Hub CNC Machining** is the one full case study, and the reference for the format
 - Two easter eggs behind the footer marks: Snake (triangle), typing test (square)
+- The CV page, transcribed from the general resume, with a picker that downloads either
+  CV as a PDF
 
 ### Waiting on content, not on code
 
@@ -259,6 +299,8 @@ Everything described here is on `main` and has been checked in a browser.
   rebuilt larger for a Formula Student gallery, and that was dropped too. See the README.
 - **Formula Student is a programme section**, not a `project-detail` render.
 - **Season 01 is a two-student proof of concept**, not the university's first car.
+- **Page headers carry the nav's icon, not a number.** The `01`-`04` numerals were
+  removed on purpose; see *Page headers*.
 
 ### Git hygiene
 
