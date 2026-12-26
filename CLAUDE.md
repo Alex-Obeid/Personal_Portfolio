@@ -20,7 +20,7 @@ section you need rather than reading them whole** — the same goes for `index.h
 python -m http.server 5500
 ```
 
-There is no build, lint or test command. Five optional generators:
+There is no build, lint or test command. Six optional generators:
 
 ```bash
 python tools/build-icons.py           # → icons/ · 5 PNGs + favicon.ico
@@ -28,6 +28,7 @@ python tools/build-logo-masks.py      # → images/company-logos/masks/ + writes
 python tools/build-design-system.py   # → design-system/ (23 preview cards + stylesheets)
 python tools/build-banner.py          # → docs/banner.png + palette.png
 python tools/build-resume-pdfs.py     # → cv/ · both CVs as PDF (needs Word)
+python tools/build-wip-gif.py         # → images/under-construction.gif
 ```
 
 **Edit the generator, never its output.** `build-logo-masks.py` is the one that writes *into*
@@ -110,8 +111,18 @@ skipped both and shifted every badge after them.
 ### Under-construction cards
 
 A `.proj-brick` marked **`.is-wip`** keeps its place on the page before its project page
-exists. It carries no `onclick` and no `data-proj`, shows the crossed-tools `.wip-icon` in
-place of a photograph, and reads `Under Construction` in the state line.
+exists. It carries no `onclick` and no `data-proj`, shows the toolbox animation
+(`.wip-icon`, `images/under-construction.gif`) in place of a photograph, and reads
+`Under Construction` in the state line.
+
+That animation is recoloured from `icons/construction.gif` by **`tools/build-wip-gif.py`**,
+into greys rather than the brand colours: an orange toolbox shouted louder than a card
+marked "not built yet" should. The box's white pockets are painted out there too. It keeps
+an opaque `--paper` ground rather than going transparent, because its hammer
+head is pure white and touches the white background with no outline between them: flood
+filling the background deletes the head along with it. `.is-wip .brick-visual` is set to
+`--paper` so that ground is invisible, which is also why **the card cannot take an ink or
+vermillion colour class** the way the others can.
 
 The whole hover contract is gated behind `.proj-brick:not(.is-wip)`, so a card that cannot
 be opened does not invert, lift its CTA or wipe in its accent bar. Add the gate to any new
@@ -120,7 +131,8 @@ be opened does not invert, lift its CTA or wipe in its accent bar. Add the gate 
 ### Page headers
 
 Every inner page opens with `.page-header`: a vermillion **mark** in the left column, the
-title beside it. The mark is the same icon the nav carries for that page, so the header
+title beside it, and **no rule above either** — the mark and the type carry the head on
+their own, and a full-width hairline over every page read as a lid shut on it. The mark is the same icon the nav carries for that page, so the header
 answers the link you clicked; the two easter eggs take the triangle and the square from
 `.footer-eggs` for the same reason.
 
@@ -129,8 +141,13 @@ the markup, the home page never showed its own numbers at a legible size (`.spec
 `.54rem` in `--fg-2`), so the system never read as one, and every new page meant
 renumbering the rest. A new page now adds its icon and nothing else moves.
 
-The stroke is `2.4`, not the nav's `1.6`, and the box is `clamp(2.4rem,5.4vw,4rem)`: this
-sits beside Archivo Black at 4.4rem, where a hairline icon reads as a smudge.
+The marks are far **heavier** than the nav's hairline outlines, because beside Archivo Black
+at 4.4rem a thin icon reads as a smudge. **The three page marks are Alex's own artwork**,
+not the nav paths reused: he supplied them as bitmaps, which were traced to paths and
+inlined. The sources are in `images/icon-src/`. Every mark is one filled path under
+`fill-rule:evenodd`, which is what lets the document's outline and its three rules fall out
+of a single subpath list, so `.page-tag` can set the paint for all five. Box is
+`clamp(2.4rem,5.4vw,4rem)`.
 
 ### Section slivers
 
@@ -179,12 +196,31 @@ wording.
 The `.docx` is the source: edit it, then bring the copy across. `.cv-key` is the left
 column used for a label instead of a date (it shares `.cv-year`'s rule), and `.cv-nest`
 is a sub-engagement inside an entry — an FS season, one client's job inside a post —
-hairline on the left, its own dates or client on the right.
+hairline on the left, its own dates or client stacked under the title. **Stacked, not
+right-aligned**: on one line the meta only stayed right while the pair fitted the column,
+so the single overlong title wrapped and its client jumped left while the others did not.
 
 **There are two CVs and the cover asks which.** The page ends on `.cv-cover`, a button
 faced with `images/blurred-resume.png` — the CV's own first page, blurred. That image's
-ground is exactly `--paper`, so it carries no frame; the hairline bar beneath it is the
-affordance and the only thing that inverts. `openCvPicker()` shows
+file is cropped to the sheet. **From 1180px it rides the right-hand gutter**: `.cv-layout`
+becomes a grid of the 700px measure plus a `.cv-aside`, which is `position:sticky` at
+`top:104px`, so the download stays in reach however far down the CV you read. There the
+whole portrait sheet shows and the bar runs **vertically** down its right edge
+(`writing-mode:vertical-rl`; in that mode a flex row already flows top to bottom, so the
+spans keep their order). Below 1180px there is no gutter, the aside stacks back under the
+text at the measure, and the base rules give it the old wide band with a 2:1 window and a
+horizontal bar. Either way the bar carries `--accent` from the start and inverts to ink; its
+arrow bobs on a loop that reduced motion switches off.
+
+Two traps in that media query. Its rules **must sit after the base `.cv-cover` ones** — a
+media query adds no specificity, so placed above them the page kept `aspect-ratio:2/1` and,
+with `left:0` still winning, pinned the stripe to the wrong edge. And the sheet is capped at
+`max-height:calc(100vh - 150px)`: a sticky element taller than the viewport pins its top and
+you can never scroll to the rest of it. `.cv-cover` is the **only rounded
+corner on the site** — `border-radius:10px` on the `img`, set a little wider than the ~8px
+corners baked into the artwork so it hides the cream they leave behind. **On the picture
+only**: the bar stays square like every other control. No keyline either, since a border
+cuts across the rounding. `openCvPicker()` shows
 `#cv-picker`, a body-level modal; both choices are `<a download>` pointing at real PDFs
 in `cv/`, written by `tools/build-resume-pdfs.py` from the two `.docx` sources. **Rerun
 that script after editing a resume** or the site keeps serving the old PDF.
@@ -221,6 +257,8 @@ re-runs on `document.fonts.ready` for the same reason `layoutCylinder()` does.
 - **No shadows anywhere.** Hover and press invert colour instead. `--snap`
   (`.16s cubic-bezier(.4,0,.2,1)`) is the standard transition.
 - **Hairlines, not borders** — `1px`. Weight comes from type, not from thicker rules.
+- **Square corners everywhere except the CV cover's picture**, whose radius belongs to
+  that artwork rather than to the design language. Not even its own button takes it.
 - **`openProject(idx)` takes a raw array index that does not match the card badge.** Append to
   `PROJECTS`, never insert, or every existing handler repoints.
 - **Everything under `images/` and `icons/` is lowercase kebab-case, no spaces.** Deploy is

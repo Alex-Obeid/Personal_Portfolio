@@ -457,7 +457,11 @@
     .nav-links li:nth-child(2){animation-delay:.22s;}
     .nav-links li:nth-child(3){animation-delay:.28s;}
     .nav-links a{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-2);text-decoration:none;position:relative;padding-bottom:4px;transition:color .25s;display:inline-flex;align-items:center;gap:8px;}
-    .nav-links a .nav-ico{width:13px;height:13px;display:inline-block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transform:translateY(-.5px);}
+    /* Same artwork as the page headers, so the bar and the head a visitor
+       lands on carry one mark. Solid rather than the hairline these used to
+       be: at 13px an outline closes up into a blot. currentColor, so they
+       track the link through --fg-2 to --fg and across territories. */
+    .nav-links a .nav-ico{width:13px;height:13px;display:inline-block;fill:currentColor;fill-rule:evenodd;stroke:none;opacity:.75;transform:translateY(-.5px);}
     .nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--accent);transition:width .3s ease;}
     .nav-links a:hover,.nav-links a.active{color:var(--fg);}
     .nav-links a:hover .nav-ico,.nav-links a.active .nav-ico{opacity:1;}
@@ -709,21 +713,25 @@
     .cyl-wrap.is-static .cyl-fallback{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
 
     /* PAGE HEADER */
+    /* No rule over the title. The mark and the type carry the head on their
+       own, and a full-width hairline above every page read as a lid on it. */
     .page-header{
       margin-bottom:48px;padding-top:16px;
-      border-top:2px solid var(--rule-strong);
       display:grid;grid-template-columns:auto 1fr;gap:0 28px;align-items:start;
     }
     /* The page mark is the same icon the nav carries for that page, so the
        header answers the link you clicked. It replaced an 01–04 numeral: the
        count only existed in the markup, nothing on the home page showed it at
        a legible size, and every new page meant renumbering the rest.
-       The stroke is heavier than the nav's 1.6 because this is set beside
-       Archivo Black at 4.4rem, where a hairline icon reads as a smudge. */
+       These are heavier than the nav's hairline outlines: set beside Archivo
+       Black at 4.4rem a thin icon reads as a smudge. The three page marks are
+       Alex's own artwork, traced from the bitmaps he supplied (the sources
+       are in images/icon-src/); evenodd is what lets the document's outline
+       and its three rules fall out of one path. */
     .page-tag{
       width:clamp(2.4rem,5.4vw,4rem);height:clamp(2.4rem,5.4vw,4rem);
       color:var(--accent);
-      fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+      fill:currentColor;fill-rule:evenodd;stroke:none;
       grid-row:1/3;align-self:start;
     }
     .page-title{
@@ -869,12 +877,15 @@
 
     /* Under construction: the box stays on the page so the work is visible
        before its page exists, but it must not pretend to open. No pointer,
-       no inversion on hover, and the crossed-tools mark standing in for the
-       photograph. currentColor, so it picks up whichever territory it sits on. */
+       no inversion on hover, and the toolbox animation standing in for the
+       photograph. The animation carries its own --paper ground, because its
+       hammer head is white and cannot be keyed out of a white background, so
+       the panel is set to --paper to match and the rectangle disappears into
+       it. See tools/build-wip-gif.py. */
     .proj-brick.is-wip{cursor:default;}
+    .proj-brick.is-wip .brick-visual{--v-bg:var(--paper);}
     .wip-icon{
-      width:clamp(40px,26%,72px);height:auto;
-      color:var(--v-fg);opacity:.28;
+      width:clamp(64px,42%,124px);height:auto;
     }
     .proj-brick.is-wip .brick-state{color:var(--fg-2);}
 
@@ -1213,21 +1224,73 @@
        programme, or one client's job inside a single post. The year column
        belongs to the parent, so these carry their own dates on the right. */
     .cv-nest{border-left:1px solid var(--rule);padding-left:16px;margin-top:18px;}
-    .cv-nest-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin-bottom:7px;}
-    .cv-nest-title{font-family:'Archivo',sans-serif;font-weight:700;font-size:.9rem;color:var(--fg);}
-    .cv-nest-meta{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2);}
+    /* Title over meta, never beside it. These used to sit on one line with the
+       meta pushed right, which held only while the pair fitted the column:
+       "Automotive Plant Troubleshooting Automation" overran it by a couple of
+       pixels, so that one row alone wrapped and its client jumped to the left
+       while every other row kept its client on the right. Stacked, the two
+       read the same at every width and every title length, and they match the
+       title-over-organisation pattern of the entry they sit inside. */
+    .cv-nest-head{margin-bottom:7px;}
+    .cv-nest-title{display:block;font-family:'Archivo',sans-serif;font-weight:700;font-size:.9rem;color:var(--fg);margin-bottom:3px;}
+    .cv-nest-meta{display:block;font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2);}
     .cv-dl{margin-top:52px;border-top:2px solid var(--rule-strong);padding-top:26px;}
+
     /* The blurred page carries no border of its own — its ground is the same
        cream the panel is on. The bar beneath it is the whole affordance, so
        that is what inverts on hover and press. */
-    .cv-cover{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--fg);cursor:pointer;text-align:left;}
+    /* The sheet carries its own ~8px rounded corners, so the block is clipped
+       a little wider than that: the clip hides the baked cream corners and
+       rounds the bar's bottom edge to match, which one radius cannot do from
+       the image alone. clip rather than hidden, per the panel invariant.
+       This is the only rounding on the site -- it belongs to Alex's artwork,
+       not to the design language, and it stays on the picture: the bar keeps
+       the square corners every other control here has. */
+    .cv-cover{display:block;position:relative;width:100%;padding:0;border:0;background:transparent;color:var(--fg);cursor:pointer;text-align:left;}
     .cv-cover:focus-visible{outline:none;}
-    .cv-cover img{display:block;width:100%;height:auto;}
-    .cv-cover-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 20px;border:1px solid var(--rule-strong);font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;transition:background var(--snap),color var(--snap),border-color var(--snap);}
-    .cv-cover:hover .cv-cover-bar,.cv-cover:focus-visible .cv-cover-bar{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
-    .cv-cover:active .cv-cover-bar{background:var(--fg);color:var(--bg);border-color:var(--fg);}
-    .cv-cover-note{margin-left:auto;letter-spacing:.14em;opacity:.62;}
-    .cv-cover-ico{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+    /* A 2:1 window on a 0.708 sheet shows its top 35%: enough of the CV to
+       read as one, cropped before it turns into a wall of blurred text. No
+       border, which would cut across the rounding. */
+    .cv-cover img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:top center;border-radius:10px;}
+    /* The bar sits on the sheet's bottom edge rather than under it, so the
+       whole block reads as one object. It carries the accent from the start
+       because it is the page's call to action, and inverts to ink like any
+       other primary control. */
+    .cv-cover-bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 20px;background:var(--accent);color:var(--on-accent);font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;transition:background var(--snap),color var(--snap);}
+    .cv-cover:hover .cv-cover-bar,.cv-cover:focus-visible .cv-cover-bar,.cv-cover:active .cv-cover-bar{background:var(--fg);color:var(--bg);}
+    .cv-cover-note{margin-left:auto;letter-spacing:.14em;opacity:.72;}
+    .cv-cover-ico{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:cvArrow 1.9s ease-in-out infinite;}
+    /* ══ CV SIDE COLUMN ══
+       The measure is 700px and the page is far wider than that, so past
+       1180px the cover moves out of the flow and into the gutter it was
+       leaving empty, pinned with position:sticky. Below that width there is
+       no gutter to use and it stacks back under the text, where the rules
+       further down restore the wide band and its horizontal bar.
+       1180 is the sum of the parts: 700 measure + 56 gap + 320 minimum
+       column + the section's own 2x48 padding. */
+    .cv-layout{display:block;}
+    /* Stacked, the cover is part of the page and keeps the measure. In the
+       side column it is the column, so the rule below drops the cap. */
+    .cv-aside{max-width:700px;}
+    @media(min-width:1180px){
+      .cv-layout{display:grid;grid-template-columns:700px minmax(320px,460px);gap:0 56px;align-items:start;max-width:1260px;}
+      /* top clears the 68px bar; sticky needs the aside to size to its
+         content, which align-items:start on the grid already gives it. */
+      .cv-aside{position:sticky;top:104px;max-width:none;}
+      .cv-dl{margin-top:0;border-top:0;padding-top:0;}
+      /* Side on, the whole sheet fits, so it drops the 2:1 window the wide
+         band needed. max-height is what keeps the block shorter than the
+         viewport: a sticky element taller than the screen pins its top and
+         you can never scroll to the rest of it. */
+      .cv-cover img{aspect-ratio:688/972;max-height:calc(100vh - 150px);object-position:top center;}
+      /* The stripe turns with the block. writing-mode makes the glyphs run
+         with it, and in vertical-rl a flex row already flows top to bottom,
+         so the order of the spans is unchanged. */
+      .cv-cover-bar{top:0;bottom:0;left:auto;right:0;width:46px;flex-wrap:nowrap;writing-mode:vertical-rl;justify-content:flex-start;padding:20px 0;gap:18px;}
+      .cv-cover-note{margin-left:0;}
+      .cv-cover-ico{margin-inline-start:auto;}
+    }
+    @keyframes cvArrow{0%,100%{transform:translateY(-2.5px)}50%{transform:translateY(2.5px)}}
 
     /* ══ CV DOWNLOAD PICKER ══
        A modal over whatever is behind it, so the panel takes the ink
@@ -1553,7 +1616,6 @@
       .cv-entry{flex-direction:column;gap:8px;}
       .cv-year,.cv-key{min-width:0;padding-top:0;}
       .cv-ident{flex-direction:column;align-items:flex-start;gap:7px;}
-      .cv-nest-head{justify-content:flex-start;}
       .cvp{padding:16px;}
       .cvp-panel{padding:32px 20px 24px;max-height:calc(100vh - 32px);}
       .cvp-opt{padding:16px;gap:14px;}
@@ -1576,6 +1638,7 @@
       .nav-logo,.nav-links li,.home-text .home-tag,.home-text .home-name,.home-text .home-divider,.home-text .home-bio,.home-text .edit-hint,.home-text .cta-row{animation:none !important;opacity:1 !important;transform:none !important;}
       .page-sweep{display:none;}
       .cvp-scrim,.cvp-panel{animation:none;}
+      .cv-cover-ico{animation:none;}
     }
 
   </style>
@@ -1618,9 +1681,9 @@
     </svg>
   </button>
   <ul class="nav-links">
-    <li><a href="#" data-target="projects"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.1 4.1 0 0 0-5.5 5.5l-5.3 5.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l5.3-5.3a4.1 4.1 0 0 0 5.5-5.5l-2.3 2.3-2.3-.9-.9-2.3z"/></svg><span>Personal Projects</span></a></li>
-    <li><a href="#" data-target="contact"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.9 3.6h3l1.2 4.3-1.9 1.9a14.9 14.9 0 0 0 5 5l1.9-1.9 4.3 1.2v3A1.9 1.9 0 0 1 18.5 19C10.5 19 4 12.5 4 4.5a1.9 1.9 0 0 1 2.9-1.9z"/></svg><span>Contact</span></a></li>
-    <li><a href="#" data-target="cv"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h6M10 15h6M10 18h4"/></svg><span>CV</span></a></li>
+    <li><a href="#" data-target="projects"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.96 1.00L15.11 1.52L13.47 2.73L12.69 3.80L12.13 5.27L12.09 7.82L1.52 18.38L1.13 19.16L1.00 20.45L1.43 21.66L2.16 22.44L3.55 23.00L4.49 22.96L5.40 22.61L16.18 11.91L18.00 12.00L19.59 11.61L20.97 10.79L22.05 9.63L22.87 7.77L23.00 6.95L22.87 6.18L22.31 6.31L19.81 7.77L17.52 6.48L17.52 3.89L20.28 2.29L20.41 1.86L18.95 1.17Z"/></svg><span>Personal Projects</span></a></li>
+    <li><a href="#" data-target="contact"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.20 1.00L3.40 1.90L2.18 3.04L1.37 4.34L1.00 5.73L1.24 8.05L1.98 10.41L3.12 12.77L4.54 14.89L7.15 17.70L9.03 19.29L11.59 21.04L13.79 22.14L15.99 22.84L17.99 23.00L19.54 22.63L20.96 21.86L21.94 20.92L22.76 19.58L23.00 18.76L23.00 18.27L22.76 17.95L17.87 15.14L17.05 15.38L15.06 17.74L14.65 17.95L14.20 17.87L12.69 16.93L10.41 15.14L7.48 12.24L6.38 10.45L6.17 9.39L6.99 8.41L8.62 7.07L8.94 6.58L8.94 6.05L6.05 1.24L5.73 1.00Z"/></svg><span>Contact</span></a></li>
+    <li><a href="#" data-target="cv"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 1.00L3.75 23.00L20.25 23.00L20.24 4.82L16.44 1.00ZM5.15 2.39L14.72 2.38L14.76 6.49L18.88 6.53L18.85 21.62L5.12 21.60ZM16.15 2.72L18.52 5.12L16.12 5.10ZM6.54 9.25L6.54 10.62L17.50 10.58L17.46 9.25ZM6.54 12.00L6.54 13.38L17.50 13.33L17.46 12.00ZM6.54 14.75L6.54 16.12L14.75 16.08L14.71 14.75Z"/></svg><span>CV</span></a></li>
   </ul>
 </nav>
 
@@ -1765,7 +1828,7 @@
 <!-- PROJECTS — masonry scatter -->
 <section id="projects">
   <div class="page-header fade-in">
-    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.1 4.1 0 0 0-5.5 5.5l-5.3 5.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l5.3-5.3a4.1 4.1 0 0 0 5.5-5.5l-2.3 2.3-2.3-.9-.9-2.3z"/></svg>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.96 1.00L15.11 1.52L13.47 2.73L12.69 3.80L12.13 5.27L12.09 7.82L1.52 18.38L1.13 19.16L1.00 20.45L1.43 21.66L2.16 22.44L3.55 23.00L4.49 22.96L5.40 22.61L16.18 11.91L18.00 12.00L19.59 11.61L20.97 10.79L22.05 9.63L22.87 7.77L23.00 6.95L22.87 6.18L22.31 6.31L19.81 7.77L17.52 6.48L17.52 3.89L20.28 2.29L20.41 1.86L18.95 1.17Z"/></svg>
     <h2 class="page-title">Personal Projects</h2>
   </div>
 
@@ -1836,7 +1899,7 @@
       <div class="proj-brick sq cd is-wip">
         <div class="brick-visual">
           <span class="brick-wm">04</span>
-          <svg class="wip-icon" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><g transform="rotate(45 24 24)"><rect x="21.5" y="16" width="5" height="27" rx="1"/><path d="M24 5a7.5 7.5 0 0 0-7 10.2h14A7.5 7.5 0 0 0 24 5zm-3.2 3.1v4.6h-1.9V8.1zm6.4 0v4.6h1.9V8.1z"/><rect x="17" y="15.2" width="14" height="3.4" rx="1"/></g><g transform="rotate(-45 24 24)"><rect x="21.5" y="16" width="5" height="27" rx="1"/><path d="M14 6h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H14l-4-5z"/></g></svg>
+          <img class="wip-icon" src="images/under-construction.gif" alt="" aria-hidden="true" loading="lazy" width="160" height="160">
           <div class="brick-corner"></div>
         </div>
         <div class="brick-body">
@@ -2036,7 +2099,7 @@
 <!-- CONTACT -->
 <section id="contact" data-territory="ink">
   <div class="page-header fade-in">
-    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.9 3.6h3l1.2 4.3-1.9 1.9a14.9 14.9 0 0 0 5 5l1.9-1.9 4.3 1.2v3A1.9 1.9 0 0 1 18.5 19C10.5 19 4 12.5 4 4.5a1.9 1.9 0 0 1 2.9-1.9z"/></svg>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.20 1.00L3.40 1.90L2.18 3.04L1.37 4.34L1.00 5.73L1.24 8.05L1.98 10.41L3.12 12.77L4.54 14.89L7.15 17.70L9.03 19.29L11.59 21.04L13.79 22.14L15.99 22.84L17.99 23.00L19.54 22.63L20.96 21.86L21.94 20.92L22.76 19.58L23.00 18.76L23.00 18.27L22.76 17.95L17.87 15.14L17.05 15.38L15.06 17.74L14.65 17.95L14.20 17.87L12.69 16.93L10.41 15.14L7.48 12.24L6.38 10.45L6.17 9.39L6.99 8.41L8.62 7.07L8.94 6.58L8.94 6.05L6.05 1.24L5.73 1.00Z"/></svg>
     <h2 class="page-title">Contact</h2>
   </div>
   <div class="contact-wrap fade-in" style="animation-delay:.1s">
@@ -2078,9 +2141,14 @@
      .docx, rerun tools/build-resume-pdfs.py, then bring the copy across here. -->
 <section id="cv">
   <div class="page-header fade-in">
-    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h6M10 15h6M10 18h4"/></svg>
+    <!-- Solid page, with the fold and the three rules knocked back out of it
+         in --on-accent. That token, not a literal white: on this cream
+         ground it resolves to --paper, and it stays the right colour if the
+         page is ever moved onto another territory. -->
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 1.00L3.75 23.00L20.25 23.00L20.24 4.82L16.44 1.00Z"/><path fill="var(--on-accent)" d="M16.15 2.72L18.52 5.12L16.12 5.10ZM6.54 9.25L6.54 10.62L17.50 10.58L17.46 9.25ZM6.54 12.00L6.54 13.38L17.50 13.33L17.46 12.00ZM6.54 14.75L6.54 16.12L14.75 16.08L14.71 14.75Z"/></svg>
     <h2 class="page-title">Curriculum Vitae</h2>
   </div>
+  <div class="cv-layout">
   <div class="cv-wrap fade-in" style="animation-delay:.1s">
     <!-- The marks the CV header carries, redrawn as hairlines: the document
          sets them as solid glyphs, which would be the only filled chrome on
@@ -2237,12 +2305,15 @@
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- The cover is the first page of the CV itself, blurred: it says what is
-         on the other side of the click without giving the document away. Its
-         ground is exactly --paper, so the sheet floats on the page rather than
-         sitting in a box. A button may only hold phrasing content, hence the
-         spans. -->
+  <!-- The cover is the first page of the CV itself, blurred: it says what is
+       on the other side of the click without giving the document away. From
+       1180px it rides the empty right-hand column, sticky, so the download
+       stays in reach however far down the CV you read; narrower, it falls
+       back under the text as a wide band. A button may only hold phrasing
+       content, hence the spans. -->
+  <aside class="cv-aside fade-in" style="animation-delay:.16s">
     <div class="cv-dl">
       <button class="cv-cover" type="button" aria-haspopup="dialog" onclick="openCvPicker(this)">
         <img src="images/blurred-resume.png" alt="The first page of the CV, blurred" loading="lazy">
@@ -2253,12 +2324,13 @@
         </span>
       </button>
     </div>
+  </aside>
   </div>
 </section>
 <!-- EASTER EGG — SNAKE -->
 <section id="easter" data-territory="ink">
   <div class="page-header fade-in">
-    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6 21.6 20.4H2.4Z"/></svg>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2 20.2 19.2H3.8Z"/></svg>
     <h2 class="page-title">You pressed it.</h2>
   </div>
   <div class="snake-wrap">
@@ -2293,7 +2365,7 @@
 <!-- TYPING TEST — second easter egg, reached from the square in the footer. -->
 <section id="typing" data-territory="ink">
   <div class="page-header fade-in">
-    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/></svg>
+    <svg class="page-tag" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.3" y="5.3" width="13.4" height="13.4"/></svg>
     <h2 class="page-title">Type it out.</h2>
   </div>
 

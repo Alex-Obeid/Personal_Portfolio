@@ -13,7 +13,7 @@ at poster scale, flat colour blocking, hairline rules, and no depth effects anyw
 </tr>
 <tr>
 <td><b>Pages</b></td><td>6 sections, hash-routed, no router library</td>
-<td><b>Build</b></td><td>None. Five optional Python asset scripts.</td>
+<td><b>Build</b></td><td>None. Six optional Python asset scripts.</td>
 </tr>
 </table>
 
@@ -72,10 +72,10 @@ Apply with `data-territory="vermillion"` or `="ink"` on any element.
 | `design-system/` | Generated Claude Design bundle — 23 preview cards, `tokens.css`, `system.css` |
 | `design-system-components/` | Delivered component library — 17 graphics + `GRAPHICS-SPEC.md` |
 | `icons/` | Every app icon. `favicon.svg` is the hand-drawn source — AO monogram, A over O, vermillion dot in the counter. The rest (`favicon.ico`, `apple-touch-icon.png`, `icon-512.png`, `favicon-{16,32,48}.png`) are generated from the mark's geometry. |
-| `images/` | Headshot, Planetary Gearbox photography, `blurred-resume.png` (the CV page's download cover), and the company logos + generated `masks/` (inlined into the page — the files are the inspectable copy) |
+| `images/` | Headshot, Planetary Gearbox photography, `blurred-resume.png` (the CV page's download cover), `under-construction.gif` (recoloured from `icons/construction.gif`), `icon-src/` (the page-header marks as standalone SVGs), and the company logos + generated `masks/` (inlined into the page — the files are the inspectable copy) |
 | `docs/` | This README's banner and palette strip, and `Resume/` — the two CV sources as Word documents |
 | `cv/` | The two CVs as PDFs, general and motorsport, generated from `docs/Resume/`. What the CV page's download picker serves |
-| `tools/` | Five generators — see below |
+| `tools/` | Six generators — see below |
 | `.claude/launch.json` | Local dev-server config (git-ignored) |
 
 Everything except the fonts — icons, paper grain, loading animation, all artwork, the
@@ -93,6 +93,7 @@ python tools/build-icons.py           # → icons/ · 5 PNGs + favicon.ico
 python tools/build-banner.py          # → docs/banner.png + palette.png
 python tools/build-logo-masks.py      # → images/company-logos/masks/ + the .lg-* block
 python tools/build-resume-pdfs.py     # → cv/ · both CVs as PDF (needs Word)
+python tools/build-wip-gif.py         # → images/under-construction.gif
 ```
 
 ---
@@ -287,7 +288,9 @@ thing is off under `prefers-reduced-motion`.
 ### Page headers
 
 Every inner page opens with `.page-header` — a two-column grid holding a vermillion **mark**
-and the page title. The mark is an `<svg class="page-tag">` carrying **the same icon the nav
+and the page title, with **no rule above it**. There was one, a 2px `--rule-strong` border,
+and across five pages it read as a lid shut over each head rather than as structure; the
+mark and the display type already announce a page opening. The mark is an `<svg class="page-tag">` carrying **the same icon the nav
 uses for that page**: the wrench for Personal Projects, the handset for Contact, the document
 for Curriculum Vitae. The two easter eggs take the triangle and the square from
 `.footer-eggs`, which are the marks you pressed to get there.
@@ -300,13 +303,35 @@ for Curriculum Vitae. The two easter eggs take the triangle and the square from
 > after it. The icon has none of those problems — a new page brings its own mark and nothing
 > else moves.
 
-Two numbers are deliberate. The stroke is **`2.4`** rather than the nav's `1.6`, because the
-mark is set beside Archivo Black at 4.4rem and a hairline icon reads as a smudge at that
-scale. The box is **`clamp(2.4rem,5.4vw,4rem)`**, tuned so the artwork lands at about the
-title's cap height — the icons each fill their 24-unit viewBox differently, so this was set
-by eye against the wrench, which is the most compact of them.
+**The marks are much heavier than the nav's hairline outlines.** That is the one place the
+two diverge, and deliberately: set beside Archivo Black at 4.4rem a thin icon reads as a
+smudge. So each is its own drawing rather than the nav path reused at a thicker stroke.
 
-`color:var(--accent)` and `stroke:currentColor` are what carry it across grounds: on the ink
+**The wrench, the handset and the document are Alex's own artwork**, not the nav paths
+reused. He supplied them as bitmaps, so they were traced to vector and inlined; the traced
+sources are kept in **`images/icon-src/`** as the inspectable copy, the same arrangement as
+the company logo masks.
+
+> [!NOTE]
+> Icons cannot reach a chat as SVG — attachments are flattened to a bitmap on the way in, so
+> what arrives is pixels with no path data in them. These were therefore recovered by
+> tracing: threshold the artwork to ink coverage, upsample and blur so the boundary falls
+> between pixels rather than stepping along the grid, follow each contour with the ink kept
+> on its left so the edges chain into closed loops, then simplify with Ramer-Douglas-Peucker.
+> Each came out at 300 to 500 characters of path. **If the original `.svg` files ever turn
+> up, prefer them** — a trace approximates curves with straight segments, where the original
+> has the real ones.
+
+Every mark is **one filled path under `fill-rule="evenodd"`**, which is what lets the
+document's page outline, its folded corner and its three rules all fall out of a single
+subpath list rather than needing separate stroked elements. Because they are uniform, the
+`.page-tag` rule can set `fill`, `fill-rule` and `stroke` once for all five.
+
+The box is **`clamp(2.4rem,5.4vw,4rem)`**, tuned so the artwork lands at about the title's
+cap height. The easter eggs' triangle and square are drawn smaller inside that box than the
+rest, since plain solid geometry carries more optical mass than a wrench or a handset does.
+
+`color:var(--accent)` with `currentColor` is what carries them across grounds: on the ink
 territory of Contact and the easter eggs the accent is still vermillion, and on a vermillion
 panel it would resolve to ink without the markup changing.
 
@@ -693,15 +718,53 @@ Two structures carry the nesting the CV has and the original page did not:
 | Hook | Is |
 | --- | --- |
 | `.cv-key` | The left column again, but for a label rather than a date. Shares `.cv-year`'s rule and only adds the uppercasing, so the two columns line up at the same 170px |
-| `.cv-nest` | A sub-engagement inside an entry: a Formula Student season, or one client's job inside a single post. Hairline on the left, its own dates or client on the right, because the year column belongs to the parent |
+| `.cv-nest` | A sub-engagement inside an entry: a Formula Student season, or one client's job inside a single post. Hairline on the left, its own dates or client stacked beneath the title, because the year column belongs to the parent |
 
 **There are two CVs**, and which one a visitor wants depends on why they came: a motorsport
 team should leave with the motorsport version, anyone else with the general one. Rather than
 guess from a referrer, **the cover asks**. The page ends on `.cv-cover`, a button whose face
 is `images/blurred-resume.png` — the first page of the CV itself, blurred, so it says what is
-behind the click without giving the document away. Its ground is exactly `--paper`, so the
-sheet floats on the panel rather than sitting in a box, and the hairline bar beneath it is
-the whole affordance: that is what inverts on hover and press, not the picture.
+behind the click without giving the document away. The file is **cropped to the sheet** — it
+was supplied with a wide `--paper` border that left the page floating small in a band of
+empty ground.
+
+**Past 1180px it lives in the right-hand gutter.** The measure is 700px and the page is far
+wider, so `.cv-layout` becomes a two-column grid and the cover moves into the space it was
+leaving empty, as a `.cv-aside` pinned with `position:sticky` at `top:104px` — clear of the
+68px bar. It follows the reader down and releases at the foot of the text column. With a
+column to itself the whole portrait sheet fits, so it drops the 2:1 window, and **the bar
+turns with it**: a 46px stripe down the sheet's right edge, set in `writing-mode:vertical-rl`.
+That mode also flips the flex axes, so a flex *row* already runs top to bottom and the three
+spans keep their order without being rewritten.
+
+Under 1180px there is no gutter to use. The aside stacks back beneath the text at the
+measure, and the base rules return the wide band: a 2:1 window showing the sheet's top 35%
+with the bar horizontal across its foot. 1180 is just the sum of the parts — 700 measure, 56
+gap, 320 minimum column, and the section's own 2×48 padding.
+
+Either way the bar carries `--accent` from the start, being the page's call to action, and
+inverts to ink on hover and press. Its download arrow bobs on a 1.9s loop, which the
+reduced-motion block turns off.
+
+> [!WARNING]
+> **The wide rules have to come after the base `.cv-cover` rules in the stylesheet.** A media
+> query contributes nothing to specificity, so with the block placed above them the base
+> declarations won on source order alone: the sheet kept `aspect-ratio:2/1`, and `left:0`
+> beat the `right:0` that was meant to move the stripe, leaving a 46px bar pinned to the
+> wrong edge. Nothing about the query looks wrong when that happens — only its position.
+>
+> The sheet is also capped at `max-height:calc(100vh - 150px)`. A sticky element taller than
+> the viewport sticks by its top edge and the reader can never scroll down to the rest of it.
+
+> [!NOTE]
+> **`.cv-cover` is the only rounded corner on the site**, and it belongs to the artwork
+> rather than to the design language: the sheet was drawn with roughly 8px corners. The
+> block is clipped at `border-radius:10px` — slightly wider than the baked rounding, so the
+> clip swallows the cream left in the image's own corners. **The radius is on the picture
+> and nowhere else** — the bar keeps the square corners every other control here has, so the
+> block reads as a rounded photograph with a control laid across its foot rather than as one
+> rounded slab. There is deliberately **no keyline** on the picture either: a 1px border cuts
+> straight across a rounded corner.
 
 `openCvPicker()` shows `#cv-picker`, a
 modal whose panel takes `data-territory="ink"` — it reads as a layer because it is a
@@ -825,8 +888,25 @@ shows the panel ground with the `num` watermark.
 > `[data-proj]`.
 
 **Not ready to write the page yet?** Give the card **`.is-wip`** and leave off `onclick`
-and `data-proj`. It keeps its slot and its badge, shows the crossed-tools mark instead of a
-photograph, and reads `Under Construction`. The hover inversion is gated behind
+and `data-proj`. It keeps its slot and its badge, shows the toolbox animation instead of a
+photograph, and reads `Under Construction`.
+
+> [!NOTE]
+> The animation is `images/under-construction.gif`, recoloured from the supplied
+> `icons/construction.gif` by `tools/build-wip-gif.py`. It is **grey, not vermillion**: a
+> bright orange toolbox pulled far more attention than a card marked "not built yet" wants,
+> so the source's orange, yellow and navy map onto a ramp off `--paper`, with the box's
+> shaded left edge one step darker than its face. The two white pockets on the box are
+> painted out, which the same flood fill gets for free: they are white like the background
+> but enclosed by the box, so whatever the fill cannot reach is a pocket. It keeps an
+> **opaque
+> `--paper` ground** instead of going transparent, and that is forced rather than chosen:
+> the hammer head is pure white and touches the white background with no outline between
+> them, so the two are one connected region and flood-filling the background takes the
+> head with it. `.is-wip .brick-visual` is therefore pinned to `--paper` so the rectangle
+> disappears into the panel — which also means **this card cannot take an ink or
+> vermillion colour class**. The lavender shading that models the head maps to
+> `--paper-shade`, and is the only reason it reads at all. The hover inversion is gated behind
 `:not(.is-wip)` so it does not pretend to open — extend that gate to any new
 `.proj-brick:hover` rule.
 
