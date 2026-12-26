@@ -1189,6 +1189,42 @@
     .form-group input::placeholder,.form-group textarea::placeholder{color:var(--fg-2);opacity:.7;}
     .form-group input:focus,.form-group textarea:focus{border-bottom-color:var(--accent);border-bottom-width:2px;}
 
+    /* The two email rows are real links now, like the footer's. The icon keeps
+       inverting from the row, so the whole row still reads as one target, and
+       :focus-within gives the keyboard the same feedback the mouse gets. */
+    .contact-item a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:color var(--snap),border-color var(--snap);}
+    .contact-item a:hover,.contact-item a:focus-visible{color:var(--accent);border-bottom-color:var(--accent);outline:none;}
+    .contact-item:focus-within .contact-icon{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+
+    /* Honeypot. Off screen, out of the tab order, out of the a11y tree, but
+       still rendered: a bot that fills every field trips it and Web3Forms
+       drops the submission. Not display:none, which some bots skip. */
+    .form-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+
+    /* While the POST is in flight the button is inert. Muted rather than
+       translucent, so it stays legible on the ink ground. */
+    .contact-form button[disabled]{pointer-events:none;background:var(--fg-2);color:var(--bg);border-color:var(--fg-2);}
+
+    /* Status line. A label in mono over a sentence in Archivo, the same rhythm
+       the rest of the site uses for a labelled block. Success speaks quietly in
+       the accent; a failure takes a filled vermillion panel, because it is
+       asking for an action, the mailto: link, rather than just reporting. The
+       two are told apart by weight, not by a fourth colour. */
+    .form-status{display:flex;flex-direction:column;gap:6px;}
+    .form-status:empty{display:none;}
+    .form-status-tag{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;}
+    .form-status-msg{font-size:.88rem;line-height:1.6;color:var(--fg-2);}
+    .form-status-msg:empty{display:none;}
+    .form-status[data-state="sending"]{border-top:1px solid var(--rule);padding-top:14px;color:var(--fg-2);}
+    .form-status[data-state="sent"],.form-status[data-state="manual"]{border-top:1px solid var(--rule);padding-top:14px;color:var(--accent);}
+    .form-status[data-state="manual"]{color:var(--fg);}
+    .form-status[data-state="error"]{background:var(--accent);color:var(--on-accent);padding:16px 18px;}
+    .form-status[data-state="error"] .form-status-msg{color:var(--on-accent);}
+    .form-status a{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor;transition:background var(--snap),color var(--snap);}
+    .form-status a:hover,.form-status a:focus-visible{background:var(--accent);color:var(--on-accent);outline:none;}
+    .form-status[data-state="error"] a{color:var(--on-accent);}
+    .form-status[data-state="error"] a:hover,.form-status[data-state="error"] a:focus-visible{background:var(--on-accent);color:var(--accent);}
+
     /* CV */
     .cv-wrap{max-width:700px;}
     .cv-section{margin-bottom:52px;}
@@ -2110,13 +2146,13 @@
         <div class="contact-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
         </div>
-        alex.obeid@lau.edu
+        <a href="mailto:alex.obeid@lau.edu">alex.obeid@lau.edu</a>
       </div>
       <div class="contact-item">
         <div class="contact-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
         </div>
-        alexobeid2006@gmail.com
+        <a href="mailto:alexobeid2006@gmail.com">alexobeid2006@gmail.com</a>
       </div>
       <div class="contact-item">
         <div class="contact-icon">
@@ -2125,11 +2161,22 @@
         Beirut, Lebanon
       </div>
     </div>
-    <form class="contact-form" onsubmit="handleForm(event)">
-      <div class="form-group"><label>Name</label><input type="text" name="name" placeholder="Your full name" required/></div>
-      <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="your@email.com" required/></div>
-      <div class="form-group"><label>Message</label><textarea rows="5" name="message" placeholder="What's on your mind?" required></textarea></div>
+    <!-- Posts to Web3Forms. The access key is public by design: it only names
+         the inbox to deliver to, it cannot read past submissions, so it is safe
+         in a static page with no secrets mechanism. Until it holds a real key,
+         handleForm() skips the POST and hands off to mailto: instead, so a fresh
+         clone works rather than posting into a void. action/method name the
+         same endpoint handleForm() uses, so the two cannot drift apart. -->
+    <form class="contact-form" action="https://api.web3forms.com/submit" method="POST" onsubmit="handleForm(event)">
+      <input type="hidden" name="access_key" value="PASTE-WEB3FORMS-ACCESS-KEY-HERE"/>
+      <input type="hidden" name="subject" value="Portfolio contact form"/>
+      <input type="hidden" name="from_name" value="Portfolio Contact Form"/>
+      <div class="form-group"><label for="cf-name">Name</label><input id="cf-name" type="text" name="name" placeholder="Your full name" autocomplete="name" required/></div>
+      <div class="form-group"><label for="cf-email">Email</label><input id="cf-email" type="email" name="email" placeholder="your@email.com" autocomplete="email" required/></div>
+      <div class="form-group"><label for="cf-message">Message</label><textarea id="cf-message" rows="5" name="message" placeholder="What's on your mind?" required></textarea></div>
+      <label class="form-trap" aria-hidden="true">Leave this field empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"/></label>
       <button type="submit" class="btn btn-primary" style="align-self:flex-start">Send Message</button>
+      <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -3317,7 +3364,36 @@ function openProject(idx, options = {}) {
 /* ═══════════════════════════════════════
    CONTACT FORM
 ═══════════════════════════════════════ */
-function handleForm(e) {
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+// Swap this for the key from web3forms.com. While it is the placeholder the
+// form falls back to mailto:, which is why the page works before setup.
+const WEB3FORMS_KEY_PLACEHOLDER = 'PASTE-WEB3FORMS-ACCESS-KEY-HERE';
+const CONTACT_FALLBACK_EMAIL = 'alexobeid2006@gmail.com';
+
+/* Writes the status line. `msg` may carry markup, so it is built here from
+   fixed strings only; the visitor's own text never reaches it. */
+function setFormStatus(state, tag, msg) {
+  const el = document.getElementById('form-status');
+  if (!el) return;
+  if (!state) { el.removeAttribute('data-state'); el.innerHTML = ''; return; }
+  el.setAttribute('data-state', state);
+  el.innerHTML =
+    '<span class="form-status-tag">' + tag + '</span>' +
+    '<span class="form-status-msg">' + (msg || '') + '</span>';
+}
+
+/* A mailto: carrying the whole message, so a failed POST loses nothing. */
+function contactMailtoHref(name, email, message) {
+  const body =
+    'From: ' + name + '\n' +
+    'Email: ' + email + '\n\n' +
+    message;
+  return 'mailto:' + CONTACT_FALLBACK_EMAIL +
+    '?subject=' + encodeURIComponent('Portfolio contact from ' + name) +
+    '&body=' + encodeURIComponent(body);
+}
+
+async function handleForm(e) {
   e.preventDefault();
   const form = e.target;
   const nameInput = form.querySelector('input[name="name"]');
@@ -3350,14 +3426,63 @@ function handleForm(e) {
   }
   messageInput.setCustomValidity('');
 
-  const btn = e.target.querySelector('button[type=submit]');
-  btn.textContent = 'Message Sent ✓';
-  btn.style.background = '#2a2a2a'; btn.style.color = '#f0f0f0'; btn.disabled = true;
-  setTimeout(() => {
+  const btn = form.querySelector('button[type=submit]');
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+  const message = messageInput.value.trim();
+  const mailto = contactMailtoHref(name, email, message);
+  const key = (form.querySelector('input[name="access_key"]') || {}).value;
+
+  // No key yet: hand the message to the visitor's mail client instead of
+  // posting it nowhere. Nothing is lost either way.
+  if (!key || key === WEB3FORMS_KEY_PLACEHOLDER) {
+    setFormStatus('manual', 'Opening your mail app',
+      'Your message is pre-filled there, press send to deliver it. ' +
+      'Nothing happening? Write to <a href="mailto:' + CONTACT_FALLBACK_EMAIL + '">' +
+      CONTACT_FALLBACK_EMAIL + '</a>.');
+    window.location.href = mailto;
+    return;
+  }
+
+  const restore = () => {
     btn.textContent = 'Send Message';
-    btn.style.background = ''; btn.style.color = ''; btn.disabled = false;
-    e.target.reset();
-  }, 3000);
+    btn.disabled = false;
+  };
+
+  btn.textContent = 'Sending\u2026';
+  btn.disabled = true;
+  setFormStatus('sending', 'Sending', '');
+
+  try {
+    const res = await fetch(WEB3FORMS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: key,
+        subject: 'Portfolio contact form',
+        from_name: 'Portfolio Contact Form',
+        name: name,
+        email: email,
+        message: message,
+        botcheck: form.querySelector('input[name="botcheck"]').checked
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) throw new Error(data.message || 'Send failed');
+
+    btn.textContent = 'Message Sent \u2713';
+    setFormStatus('sent', 'Message sent',
+      'Thanks, it landed. A reply will come to the address you gave.');
+    form.reset();
+    setTimeout(restore, 3000);
+  } catch (err) {
+    restore();
+    setFormStatus('error', 'Send failed',
+      'The form service did not take the message. ' +
+      '<a href="' + mailto + '">Send it as an email instead</a>, ' +
+      'or write to <a href="mailto:' + CONTACT_FALLBACK_EMAIL + '">' +
+      CONTACT_FALLBACK_EMAIL + '</a>.');
+  }
 }
 
 /* ═══════════════════════════════════════

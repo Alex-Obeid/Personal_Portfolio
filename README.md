@@ -635,8 +635,35 @@ and the canvas prober would otherwise read it as the territory on screen.
 Timings live in JS — `closing` `1620 ms`, `done` `2080 ms`, `hidden` `2780 ms`. Skipped
 under `prefers-reduced-motion`.
 
-**Contact form.** `handleForm()` validates and shows a "Message Sent ✓" confirmation.
-**It does not send anything** — no backend, no form service. See [Gotchas](#gotchas).
+**Contact form.** `handleForm()` validates the three fields, then **POSTs to Web3Forms**
+(`https://api.web3forms.com/submit`) and reports what happened in `#form-status`.
+
+The access key is a hidden input in the markup. It is public by design — it names the inbox
+to deliver to and cannot read past submissions — which is what makes the service usable from
+a static page with no secrets mechanism. **While that input still holds
+`PASTE-WEB3FORMS-ACCESS-KEY-HERE`, the POST is skipped** and the form hands the message to the
+visitor's mail client instead, so a fresh clone works rather than posting into a void.
+
+Four states, all written by `setFormStatus(state, tag, msg)` as a mono tag over a sentence in
+Archivo, and told apart by weight rather than by a fourth colour:
+
+| State | Reads | Treatment |
+| --- | --- | --- |
+| `sending` | POST in flight; button disabled | muted, hairline above |
+| `sent` | Web3Forms returned `success` | accent, hairline above; fields reset |
+| `error` | POST threw, or `success` was false | **filled vermillion panel** — it asks for an action, so it is the loud one |
+| `manual` | no access key yet | `--fg`, hairline above |
+
+**A failure never loses the message.** `contactMailtoHref()` builds a `mailto:` carrying the
+whole thing, and the error panel offers it as a link; the typed fields are left alone, so the
+visitor can also just press send again. Every interpolation into that panel's `innerHTML` goes
+through `encodeURIComponent` first, which is what keeps a visitor's own text out of the markup.
+
+A honeypot checkbox (`.form-trap`, `name="botcheck"`) sits off screen, out of the tab order and
+out of the a11y tree — positioned away rather than `display:none`, which some bots skip.
+
+The two email rows are real `mailto:` anchors, like the footer's. `.contact-item:focus-within`
+inverts the icon so the keyboard gets the feedback the mouse already had.
 
 **Easter eggs.** Two keylined marks sit together at the footer's right, in `.footer-eggs`.
 
@@ -1082,7 +1109,7 @@ over again. Without it the rail could only be moved by dragging its scrollbar.
 | **Text fitting must wait for fonts** | `layoutCylinder()` measures rendered text width. Against fallback metrics it oversizes every line by ~13%, so it re-runs on `document.fonts.ready`. Any new measure-then-size code needs the same treatment. |
 | **`overflow:hidden` breaks pinning** | It creates a scroll container and kills `position:sticky`. `.terr` uses `overflow:clip`, which clips without that side effect — but note `clip` opens no block formatting context, so margins still collapse through it. |
 | **Placeholders are not real work** | Most home-gallery entries and several project galleries are labelled tiles awaiting photos and CFD/CAD screenshots. Wheel Hub CNC Machining is the one worked through end to end. |
-| **The contact form is decorative** | Wire it to Formspree / Web3Forms / a `mailto:` fallback, or replace it with the footer email link. |
+| **The contact form needs its access key** | It POSTs to Web3Forms, but the key in the markup is still `PASTE-WEB3FORMS-ACCESS-KEY-HERE`. Until that is a real key the form falls back to `mailto:` instead of sending. Nothing breaks — it just hands off to the mail client. |
 | **The home bio is `contenteditable`** | Visitors can type over it; edits save nowhere. A leftover from the original template. |
 | **Project cards are `<div onclick>`** | Not keyboard-reachable, not announced as interactive. The home gallery's titles and the spotlight banner are real `<button>`s for this reason; the masonry cards still need it. |
 | **No print stylesheet** | Nothing calls `window.print()` any more — the CV page offers the two PDFs instead — but a visitor who prints the page from the browser still gets the screen styles. |
