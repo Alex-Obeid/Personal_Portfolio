@@ -24,7 +24,7 @@ at poster scale, flat colour blocking, hairline rules, and no depth effects anyw
 [Design system](#design-system) ·
 [How the site works](#how-the-site-works) ·
 [Adding a project](#adding-a-project) ·
-[Case studies](#case-studies-the-standard-for-major-projects) ·
+[Project pages](#project-pages-the-showcase-template) ·
 [Gotchas](#gotchas)
 
 ---
@@ -261,7 +261,7 @@ A single-page app with no router library. Every `<section>` is a page; exactly o
 
 **The detail page carries its project in the hash: `#project-detail/<idx>`.** `applySection()`
 appends the open index and `routeFromHash()` reads it back, so a reload, a bookmark or a
-shared link reopens the same case study. Without it a reload on a project landed on the
+shared link reopens the same project page. Without it a reload on a project landed on the
 static template — a "Project Title" heading over empty panels — because nothing had called
 `openProject()`. A bare `#project-detail`, or an index that is not in `PROJECTS`, falls back
 to `#projects`.
@@ -809,7 +809,10 @@ Content lives in the `PROJECTS` array. Cards in `#projects` are hand-written HTM
 one calls `openProject(idx)`, which fills `#project-detail`.
 
 The page opens with a **Spotlight** group holding a single full-width banner (Formula
-Student), then Main Projects and Minor Projects as masonry. The banner is a
+Student), then two discipline groups as masonry: Machining & Manufacturing, and Design &
+Simulation. Grouping is by discipline rather than by Main / Minor tier, because the tier
+said how much work a project was and a visitor wants to know what kind of engineer made
+it. Relative weight sits in each card's own size class instead. The banner is a
 `.proj-brick.proj-banner`: it keeps `.proj-brick` so the whole inversion contract — the
 border, the accent bar that wipes in, the flip to accent on hover and to fg on press, and
 every `.brick-*` child rule — comes for free, and only overrides the layout and the type
@@ -853,7 +856,7 @@ content, and `.proj-banner` blockifies the ones that need it.
 > [!IMPORTANT]
 > This is the **short** template. If the project is a major one, the entry needs a
 > `story` array as well and the steps below are only half the job: see
-> [Case studies](#case-studies-the-standard-for-major-projects), which is the
+> [Project pages](#project-pages-the-showcase-template), which is the
 > standard for every major project.
 
 **1.** Add an entry to `PROJECTS`:
@@ -950,87 +953,102 @@ Three things that matter:
 `.fs-grid` is a fixed grid, not `.masonry`: three equal siblings read as a set, and CSS
 columns would order them down-then-across.
 
-### Case studies: the standard for major projects
+### Project pages: the showcase template
 
 **Every major project from here on is built this way.** Wheel Hub CNC Machining is the
-reference implementation, and the thing to copy from it is the *shape*, not just the block
-list. A project carrying a **`story`** array renders long-form instead of the plain body +
-gallery; everything without one keeps the short template.
+reference implementation. A project carrying a **`story`** array renders the showcase
+template instead of the plain body + gallery; everything without one keeps the short one.
 
 | Tier | Template | Why |
 | --- | --- | --- |
-| **Major** | Case study (`story`) | The work has a story to walk through: constraints, decisions, what broke, and what changed because of it |
-| **Minor** | Short (`body` + `gallery`) | Two paragraphs and a few photographs. A blog-length page would be padding |
+| **Major** | Showcase (`story`) | Enough media to carry a page on its own |
+| **Minor** | Short (`body` + `gallery`) | Two paragraphs and a few photographs |
 | **Formula Student** | Neither | Has its own programme section, `#formula-student`. Do not fold it into this template |
 
-#### The arc
+#### What this replaced, and why not to put it back
 
-Seven chapters on the Wheel Hub, but the count is not the point. The sequence is:
+The first version of this template was a seven-chapter case study: part, plan, failure,
+diagnosis, second attempt, next scale, what is still open, each chapter opening with prose.
+It ran the Wheel Hub page to **12,959px, about seventeen screens, on 1,167 words**, and it
+read as a blog rather than as a project being shown. The arc was the problem, not the
+sentence count, so trimming inside it would not have fixed it.
 
-| # | Chapter | Carries |
+The same page on the showcase template is **about nine screens and 440 words**, and almost
+all of the height is now media.
+
+**The `ch`, `lede`, `p` and `ops` blocks are gone, along with the sidebar contents rail that
+existed only to navigate the chapters. Do not reintroduce them.**
+
+#### The shape
+
+A page is a media run with a head on it. In order:
+
+| | Block | Budget |
 | :-: | --- | --- |
-| 1 | **The part** | What you set out to make, and what makes it hard |
-| 2 | **The plan** | How you meant to make it, with the constraints named up front |
-| 3 | **The failure** | What actually happened, shown rather than softened |
-| 4 | **The diagnosis** | Why it happened, with numbers |
-| 5 | **The second attempt** | The same work with the fix applied, so the difference is readable |
-| 6 | **The next scale** | Where it went next: larger, or in a different material |
-| 7 | **What is still open** | Including what has not been done yet |
+| 1 | **Statement** | One paragraph, hard cap ~45 words. What it is and what was hard. The only paragraph on the page |
+| 2 | **Spec strip** | 4 to 8 label/value pairs. The numbers, with no sentence built around them |
+| 3 | **Media run** | `fig`, `duo` and `grid`, back to back. Captions do the talking |
+| 4 | **Fault log** | Symptom against what was done about it. Optional, but it is the densest block on the page |
+| 5 | **Reserved slots** | At the end, together |
+| 6 | **Close** | One mono line of state |
 
-Not every project has all seven, and one that worked first time should not invent a failure
-to fit. But a major project with no failure chapter is usually one that has not been written
-honestly yet. The failures are the reason the page is worth reading: anyone can post a
-finished part, and the part alone does not show that you know why it came out that way.
+The order is not rigid past the statement and the spec strip, and a log can sit mid-run
+where the faults belong to what is above it. What is rigid is that **no prose goes between
+the pictures**.
 
 #### The voice
 
-- **Short paragraphs.** One to three sentences. A four-sentence paragraph is two paragraphs.
-- **One line for the dek.** It sets in uppercase mono, so if it does not fit on a line the
-  chapter is trying to do two things.
-- **Say the number.** `0.3-0.4 mm out` beats "significantly out of tolerance"; `$55` beats
-  "expensive"; `120 mm` beats "large".
-- **Name the cause, then the fix.** That pairing is the whole point of the fault log, and it
-  is what separates a write-up from a diary.
+- **Pictures do the talking, text backs them up.** Every line has to earn its place against
+  a visitor who is scrolling.
+- **Captions cap at about 12 words.** Set the picture up or name what it shows; never both.
+- **Say the number.** `0.3–0.4 mm out` beats "significantly out of tolerance"; `$55` beats
+  "expensive"; `120 mm` beats "large". The spec strip exists so the numbers have somewhere
+  to go that is not a sentence.
+- **Name the cause, then the fix.** That pairing is the whole point of the fault log, and a
+  fix runs to a line or two, not a paragraph.
 - **No em-dash joining phrases.** Use a full stop, a comma or a colon. Ranges such as
   `2024 — 2029` keep theirs; that is a different construction.
 - **No adjective doing a measurement's job.**
-- **End true rather than triumphant.** The Wheel Hub page closes by saying the part still
-  does not exist, and it is stronger for it.
+- **End true rather than triumphant.** The Wheel Hub page closes on `7075 run still to cut.
+  One billet, no second attempt.`
 
 #### The rhythm
 
-- **Prose caps at 66ch, media runs to 860px.** That asymmetry *is* the page's structure.
-  Do not widen the prose to match the pictures.
-- **A chapter opens with prose and closes with evidence.** Set a picture up; do not explain
-  it afterwards, because the caption already does.
+- **Media runs to 860px, the statement caps at 62ch.** That asymmetry is the page's
+  structure. Do not widen the statement to match the pictures.
 - **A run of the same kind of step is one `grid`, not five `fig`s**, with one tiny mono
-  label per cell.
-- **Problems go in a `log`, never in prose.** Six faults in a paragraph are unreadable;
-  six rows are scannable, and the shape itself says "these were dealt with one by one".
-- **Media that does not exist yet gets a `slot`** — never a placeholder tile, and never a
-  silent omission. The crossed field reads as reserved rather than broken, and it is a
-  standing note of what the page is still missing.
-- **Portrait media takes `narrow:true`.** At the full measure a 3:4 photograph comes out
-  over a thousand pixels tall and swamps everything around it.
+  label per cell. It is the cheapest block per screen on the page.
+- **Pair portrait media into a `duo`** rather than stacking two `narrow` figures. A 3:4
+  photograph at the full measure comes out over a thousand pixels tall; two of them in a
+  duo come out 565px.
+- **Problems go in a `log`, never in prose.** Six faults in a paragraph are unreadable; six
+  rows are scannable, and the shape itself says "these were dealt with one by one".
+- **Media that does not exist yet gets a `slot`** — never a placeholder tile, never a silent
+  omission, and never at the top. The crossed field reads as reserved rather than broken,
+  and it is a standing note of what the page is still missing.
 
 | Block | Fields | Renders |
 | --- | --- | --- |
-| `lede` | `text` | Opening paragraph, set one step up |
-| `ch` | `short`, `title`, `dek` | Chapter head. **Numbered by the renderer**, like `numberSections()` — reorder freely |
-| `p` | `text` | Paragraph. `<strong>` is allowed for a figure that matters |
+| `statement` | `text` | The page's one paragraph, set one step up |
+| `spec` | `items[{k,v}]` | Label-over-value strip, 4 columns, 2 under 760px |
 | `fig` | `src`, `cap`, `ar`, `narrow`, `alt` | One figure + caption |
-| `duo` | `items[{src,cap}]`, `ar`, `narrow` | Two side by side, each captioned |
+| `duo` | `items[{src,cap,alt}]`, `ar`, `narrow` | Two side by side, each captioned |
 | `grid` | `label`, `items[{src,label}]` | Contact sheet, one tiny mono label per cell |
 | `log` | `label`, `rows[{s,f}]` | Symptom against what was done about it |
-| `ops` | `label`, `items`, `num`, `note` | Numbered sequence, or accent-square bullets when `num:false` |
 | `slot` | `tag`, `note`, `ar` | Crossed field reserving space for media still to come |
+| `close` | `text` | One mono line, below the media run |
 
 `src` is typed by extension, the same convention as `gallery`: `.mp4` becomes a muted
 looping clip, an image extension an `<img>`.
 
 Aspect classes are `ar-c` 21:9, `ar-w` 16:10, `ar-l` 4:3, `ar-s` 1:1, `ar-t` 3:4,
-`ar-p` 9:16. Portrait media wants `narrow:true` as well — a 3:4 photograph at the full
-860px measure comes out over a thousand pixels tall.
+`ar-p` 9:16. A solo portrait figure wants `narrow:true` as well; a portrait `duo` does not,
+because the two cells already halve the measure.
+
+**The spec strip is the same component as `.fs-spec`** on the programme page — same column
+counts, same 760px breakpoint, same label-over-value type. Change one and change the other,
+or the site grows two spec strips. It carries what the sidebar does not, so do not repeat
+Year, Role or Project State in it.
 
 Three things worth knowing before you write one:
 
@@ -1038,31 +1056,18 @@ Three things worth knowing before you write one:
   `SHOWCASE_ROWS` references `PROJECTS[n].gallery` directly and `pxGroup()` has no video
   branch, so an `.mp4` left in that array prints its own file path as a tile label on the
   home page. Keep `gallery` to stills and put the clips in `story`.
-- **Clips are `preload="none"` and play only while on screen.** `stSync()` recomputes
-  which are in view from their positions on every observer callback — not from the entry
-  that fired, because a jump from the contents rail can cross several chapters at once.
-  Nine clips come to ~6 MB; eager loading would fetch all of them to show the first.
+- **Clips are `preload="none"` and play only while on screen.** `stSync()` recomputes which
+  are in view from their positions on every observer callback. Nine clips come to ~6 MB;
+  eager loading would fetch all of them to show the first.
 - **Photography is in colour, here and everywhere else.** The only graded image on the
-  site is the portrait on the home hero. Case-study figures, renders and process shots all
-  keep their colour: on a machining write-up the material is the subject, so aluminium
-  against nylon, an oxidised insert or the colour of a chip is evidence, not decoration.
-  These were built in grayscale first and changed on purpose, so leave them alone.
+  site is the portrait on the home hero. Figures, renders and process shots all keep their
+  colour: on a machining page the material is the subject, so aluminium against nylon, an
+  oxidised insert or the colour of a chip is evidence, not decoration. These were built in
+  grayscale first and changed on purpose, so leave them alone.
 
-The contents rail in the sidebar is built from the `ch` blocks, and two things about it are
-deliberate. Its entries are `<button>`s rather than anchors, because an `href` would put a
-chapter id in the hash and `routeFromHash()` would read it as an unknown section and bounce
-the visitor to home. And its container is a `<div role="navigation">` rather than a `<nav>`
-— see the `nav` invariant in CLAUDE.md.
-
-On a two-column layout the sidebar is sticky and capped to the viewport, laid out as a flex
-column: Project Info, Technologies and the CTA keep their natural height and the contents
-list is the only thing that shrinks and scrolls, so the button never lands below an inner
-scrollbar.
-
-That inner scroll needs help from the momentum scroller, which `preventDefault()`s every
-wheel event on the page. Any element marked **`data-ss-pane`** keeps its own wheel events
-while it still has somewhere to scroll, and hands them back at either end so the page takes
-over again. Without it the rail could only be moved by dragging its scrollbar.
+On a two-column layout the sidebar is sticky and capped to the viewport: Project Info,
+Technologies and the CTA ride along so the button stays reachable however far down the
+media run you are.
 
 ---
 
