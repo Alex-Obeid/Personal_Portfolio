@@ -216,7 +216,7 @@ The home page is **five stacked territories**, in this order:
 | # | Sliver | Territory | What it is |
 | :-: | --- | --- | --- |
 | 01 | Portfolio | Paper | Hero — name, bio, portrait |
-| 02 | Project Gallery | Ink | Horizontal travelling showcase |
+| 02 | Project Gallery | Ink | Single horizontal carousel |
 | 03 | Skills | Vermillion | Scroll-pinned 3D carousel |
 | 04 | Softwares / Programs | Paper | Scroll-pinned reel, snapping logo to logo |
 | 05 | Data | Ink | Count-up stat figures, full-height |
@@ -359,21 +359,35 @@ gallery](https://tympanus.net/codrops/2026/02/19/creating-a-smooth-horizontal-pa
 and rebuilt with no dependencies (the original is Vite + TypeScript with a Three.js path).
 The demo's per-plate parallax has since been removed; see *Parallax, removed* below.
 
-**Two rows of two, travelling against each other.** Both rows are the same thing — a
-project title over its own plates — rendered by the same `pxGroup()`. They differ only in
-direction: row A translates `-p × travelA`, row B `-(1-p) × travelB`, so B starts fully
-left and unwinds to zero as A unwinds left. Each covers its own full distance over the
-same progress; the pin lasts as long as the longer one needs.
+**One row, one direction.** The track translates `-p × travel`, and the pin is exactly the
+row's overhang past the viewport, so the plates move 1:1 with the scroll.
 
-| Row | Projects |
+It was two rows travelling against each other — row A left, row B right — which put two
+projects on screen at once with nothing to say which to read first, and splitting the stage
+between them capped the plates at `24vh`. One row gets the whole stage, and the plates are
+`clamp(200px, 48vh, 470px)`.
+
+| | Projects, in order |
 | --- | --- |
-| A — travels left | Wheel Hub CNC Machining, Generic SUV CFD |
-| B — travels right | Formula Student, Custom CNC Machine Design |
+| The row | Wheel Hub CNC Machining, Formula Student, Generic SUV CFD, Custom CNC Machine Design |
 
-Membership lives in `SHOWCASE_ROWS`, **not** `PROJECTS` — the gallery is a curated subset
+Strongest first: Wheel Hub is the only entry with real photography, and the unbuilt machine
+goes last.
+
+**Two plates per project** (`PX_PLATES`), not the whole gallery. At `48vh` a group of three
+is about 1570px wide — wider than a 1600px window, so no project is ever wholly on screen,
+which is the two-row problem turned on its side. Two make a group about 1140px: one project
+at a time, and a pin of roughly 3.3 screens rather than 5.2.
+
+Membership lives in `SHOWCASE_ROW`, **not** `PROJECTS` — the gallery is a curated subset
 and Planetary Gearbox is deliberately excluded. Custom CNC Machine Design is the only
 entry left with no `PROJECTS` record, so its gallery is still written inline. Galleries for projects that *do* exist in
 `PROJECTS` are referenced rather than copied, so image lists stay single-sourced.
+
+**The group numbers are not stored.** `pxBadgeNum()` reads each project's badge off its card
+in `#projects`, matching on `data-proj` or, for the Formula Student banner and the
+under-construction card which have none, on the card's title. They were hardcoded once and
+all four had drifted out of step with the cards by the time anyone checked.
 
 #### Parallax, removed
 
@@ -947,8 +961,9 @@ badge and corner marks adapt automatically.
 
 Masonry is CSS `columns: 3`, dropping to 2 at 1000px and 1 at 580px.
 
-To add a project to the **home gallery** instead, add it to `SHOWCASE_ROWS` — that list is
-separate on purpose.
+To add a project to the **home gallery** instead, add it to `SHOWCASE_ROW` — that list is
+separate on purpose. Give it a `card` title so `pxBadgeNum()` can find its badge, and
+remember only the first `PX_PLATES` of its gallery are shown.
 
 ### Programme sections
 
@@ -1080,9 +1095,11 @@ Year, Role or Project State in it.
 Three things worth knowing before you write one:
 
 - **`gallery` still matters on a story project, but only the home page reads it.**
-  `SHOWCASE_ROWS` references `PROJECTS[n].gallery` directly and `pxGroup()` has no video
+  `SHOWCASE_ROW` references `PROJECTS[n].gallery` directly and `pxGroup()` has no video
   branch, so an `.mp4` left in that array prints its own file path as a tile label on the
-  home page. Keep `gallery` to stills and put the clips in `story`.
+  home page. Keep `gallery` to stills and put the clips in `story`. Only the first
+  `PX_PLATES` entries reach the home row, so an `.mp4` past that cut hides until the count
+  changes.
 - **Clips are `preload="none"` and play only while on screen.** `stSync()` recomputes which
   are in view from their positions on every observer callback. Nine clips come to ~6 MB;
   eager loading would fetch all of them to show the first.
