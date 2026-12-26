@@ -53,7 +53,7 @@ the swap landed. `routeFromHash()`
 runs on load and `hashchange`.
 
 The detail page carries its project in the hash — **`#project-detail/<idx>`** — so a reload or
-a shared link restores the case study. A bare `#project-detail` has nothing to fill the
+a shared link restores the project page. A bare `#project-detail` has nothing to fill the
 template with and falls back to `#projects`.
 
 ### Territories
@@ -155,19 +155,32 @@ The numbers are not in the markup. Each mark is an empty `<span class="spec-mark
 data-section="Name">`, and `numberSections()` walks `#home [data-section]` in DOM order filling
 in `Name · NN`. Insert, remove or reorder a panel and the rest renumber themselves.
 
-### Case-study pages
+### Project pages
 
-A `PROJECTS` entry carrying a **`story`** array renders long-form on the detail page —
-numbered chapters, captioned figures, a labelled operation grid, a symptom/fix log and
+A `PROJECTS` entry carrying a **`story`** array renders the showcase template on the detail
+page: one statement, a spec strip, captioned figures and clips, a symptom/fix log and
 reserved `slot` placeholders. Entries without one keep the short body + gallery template.
 
-**Every major project uses the case study; minor projects stay on the short template;
-Formula Student has its own programme section.** Wheel Hub CNC Machining
-is the reference implementation. Before writing a new one, read the README's *Case studies:
-the standard for major projects* — it sets the chapter arc, the voice and the layout
-rhythm, not just the block vocabulary.
+**The page is a media run. It has no chapters and no body paragraphs.** Text that survives
+is a caption, a spec value, a log row or a label, and if something needs a paragraph to
+explain it the picture is wrong. Wheel Hub CNC Machining is the reference implementation.
+Before writing a new one read the README's *Project pages: the showcase template*, which
+sets the word budget, the voice and the block order.
 
-`stSync()` drives both the contents rail and the clips, recomputing from positions on each
+This replaced a seven-chapter case-study arc. That version ran the Wheel Hub page to
+12,959px, about seventeen screens, on 1,167 words, and it read as a blog rather than as
+work being shown. **Do not reintroduce `ch`, `lede`, `p` or `ops` blocks**, nor the
+contents rail in the sidebar, which existed only to navigate the chapters.
+
+The spec strip is deliberately the same component as **`.fs-spec`** on the programme page:
+same column counts, same breakpoint, same label-over-value type. Change one and change the
+other, or the site grows two spec strips. It carries what the sidebar does not, so do not
+repeat Year, Role or Project State in it.
+
+Reserved `slot`s go at the end, together. One opening the media run made the page lead on
+an absence.
+
+`stSync()` runs the clips that are on screen, recomputing from positions on each
 IntersectionObserver callback rather than trusting the entry that fired.
 
 ### Programme sections
@@ -311,7 +324,7 @@ Everything described here is on `main` and has been checked in a browser.
 
 ### Built
 - Five project cards and a Formula Student programme section
-- **Wheel Hub CNC Machining** is the one full case study, and the reference for the format
+- **Wheel Hub CNC Machining** is the one full project page, and the reference for the format
 - Two easter eggs behind the footer marks: Snake (triangle), typing test (square)
 - The CV page, transcribed from the general resume, with a picker that downloads either
   CV as a PDF
@@ -320,9 +333,9 @@ Everything described here is on `main` and has been checked in a browser.
 
 | Where | Needs |
 | --- | --- |
-| Wheel Hub case study | four reserved `slot`s: the dimensioned drawing, two CamWorks simulations, the final 7075 part |
+| Wheel Hub page | two reserved `slot`s: the dimensioned drawing, the final 7075 part. The two CamWorks simulation slots were dropped when the page moved to the showcase template |
 | Formula Student Season 02 | reserved panel, no sub-projects yet |
-| FS sub-projects | all three are on the short template; each should graduate to a `story` |
+| FS sub-projects | all three are on the short template; each should graduate to a showcase `story` |
 | Custom CNC Machine Design | `.is-wip` card with no `PROJECTS` entry behind it |
 | Generic SUV CFD | the only card still without a photograph |
 | Several galleries | labelled placeholder tiles rather than real images |
@@ -339,6 +352,14 @@ Everything described here is on `main` and has been checked in a browser.
 - **Season 01 is a two-student proof of concept**, not the university's first car.
 - **Page headers carry the nav's icon, not a number.** The `01`-`04` numerals were
   removed on purpose; see *Page headers*.
+- **Project pages are a showcase, not a case study.** The seven-chapter arc was removed on
+  purpose; see *Project pages*. Pictures carry the page and text backs them up.
+- **`#projects` groups by discipline, not by Main / Minor tier.** Machining &
+  Manufacturing and Design & Simulation, with the spotlight above them. Relative weight
+  sits in each card's own size class rather than in a separate smaller grid, which is what
+  the removed `.masonry-sm` used to do. A third Automotive Design group splits out of
+  Design & Simulation once there is a second car-side project to put beside the SUV; one
+  entry would read as an oversight.
 
 ### Git hygiene
 
