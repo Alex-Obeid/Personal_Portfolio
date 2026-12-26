@@ -273,8 +273,15 @@ re-runs on `document.fonts.ready` for the same reason `layoutCylinder()` does.
 - **Content stops at `--shell` (1260px); the panel behind it does not.** `section` grows
   its inline padding past ~1356px instead of letting the content spread. Do not cap a
   panel's own width to achieve this — the full-bleed colour blocking is the design.
-  `#home` and `#formula-student` opt out with `padding:0`; the pinned stages inside
-  them need the full viewport, so capping their static content is a separate job.
+  `#home` and `#formula-student` opt out with `padding:0` because their `.terr` panels
+  pad themselves. **`#home` reapplies it internally** as `--home-gutter`, the same
+  expression, set on `#home` and used by the static content only: `.terr-min`'s padding
+  (panels 01 and 05), the slivers, the gallery's head band and progress rule, and the
+  reel's row. The three pinned stages keep the whole viewport — travel, the
+  viewport-fixed highlight gradient and `layoutCylinder()`'s measuring all read the
+  stage's own width, so narrowing one changes the mechanic rather than the margin.
+  `#formula-student` has not been brought across yet and is the one page still off the
+  shell axis.
 - **Square corners everywhere except the CV cover's picture**, whose radius belongs to
   that artwork rather than to the design language. Not even its own button takes it.
 - **`openProject(idx)` takes a raw array index that does not match the card badge.** Append to
@@ -295,10 +302,16 @@ re-runs on `document.fonts.ready` for the same reason `layoutCylinder()` does.
   the flow and collapsing its parent. This already happened to the case-study contents
   rail. Use `<div role="navigation">`. `nav` and `section` are the only bare element
   selectors in the stylesheet.
-- **On a story project, `gallery` is read only by the home showcase.** `SHOWCASE_ROWS`
+- **On a story project, `gallery` is read only by the home showcase.** `SHOWCASE_ROW`
   references `PROJECTS[n].gallery` directly and `pxGroup()` has no video branch, so an
   `.mp4` left in that array renders on the home page as a tile labelled with its own file
-  path. Stills go in `gallery`, clips go in `story`.
+  path. Stills go in `gallery`, clips go in `story`. Only the first `PX_PLATES` entries
+  reach the home row, so an `.mp4` can hide beyond that cut and surface later.
+- **The home row's numbers are read from the project cards, never written down.**
+  `pxBadgeNum()` looks up each showcase entry's `.brick-wm` on `#projects` — by `data-proj`
+  where the card has one, else by the card's title. Hardcoding them is how all four came to
+  disagree with the cards: the numbers come from DOM order, and the projects page has been
+  regrouped more than once since they were written.
 
 ## Editing this file safely
 

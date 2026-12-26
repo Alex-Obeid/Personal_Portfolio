@@ -198,9 +198,13 @@
       position:sticky;top:0;height:100vh;
       display:flex;align-items:flex-start;width:100%;
     }
+    /* Horizontal padding takes the shell; the vertical value is what lands
+       the list on the focal band and must not move. Safe because the
+       highlight gradient is linear-gradient(180deg) on a fixed attachment —
+       vertical only, so insetting the row sideways cannot touch it. */
     .sw-row{
       display:flex;align-items:flex-start;gap:.28em;width:100%;
-      padding:calc(var(--sw-start) - .5lh) 48px 0;
+      padding:calc(var(--sw-start) - .5lh) var(--home-gutter) 0;
     }
     .sw-lead{
       margin:0;font-size:inherit;font-weight:400;
@@ -212,7 +216,7 @@
        itself — which over a 300vh panel meant it stayed glued to the viewport
        long after the stage had scrolled away, the mark floating alone over the
        panel's tail. Out of flow, so .sw-sticky's flex row is untouched. */
-    .sw-sect .sw-mark{top:96px;left:48px;}
+    .sw-sect .sw-mark{top:96px;left:var(--home-gutter);}
     /* Stepped by JS, one logo at a time. It moves on `top` rather than a
        transform on purpose: a transform would make this a containing block
        for its children, and the items' background-attachment:fixed — the
@@ -490,6 +494,31 @@
        this the generic `section` padding inset every panel by 48px, leaving
        cream strips down both edges of the orange and ink grounds. */
     #home.active{display:block;padding:0;}
+    /* ══ HOME'S OWN SHELL ══
+       #home opts out of the generic `section` padding, so the shell has to be
+       reapplied inside it — but only to the parts that are content. The same
+       expression as `section`, so a hero line and a projects-page heading land
+       on the same axis at any width, and below ~1356px it resolves to the old
+       48px and nothing moves.
+
+       It is a gutter rather than a width cap because the three pinned stages
+       must keep the whole viewport: the gallery's travel is measured from
+       `pxTrack.scrollWidth - innerWidth`, the reel's highlight is a
+       viewport-fixed gradient, and layoutCylinder() sizes its type from the
+       stage's own width. Narrowing any of those changes the mechanic, not
+       just the margin. So the stages stay full-bleed and only their static
+       chrome — the slivers, the gallery's head band and progress rule, the
+       reel's single line of type — takes the gutter. */
+    #home{--home-gutter:max(48px,calc((100% - var(--shell)) / 2));}
+    /* Panels 01 and 05 are static content end to end, so they take it as
+       padding the way every other page does. .terr-min is on those two and
+       nowhere else. */
+    .terr-min{padding-inline:var(--home-gutter);}
+    /* Absolutely positioned, so panel padding never reaches them. Left at
+       48px they sat adrift of their own panel's content on a wide screen.
+       The max-width:768px block pins these to 20px with !important, which
+       still wins. */
+    #home .spec-mark{left:var(--home-gutter);}
     .home-hero{display:flex;align-items:center;justify-content:center;gap:80px;min-height:calc(100vh - 220px);}
 
     /* HOME */
@@ -558,7 +587,7 @@
       overflow:clip;
     }
     .px-head{
-      position:absolute;top:96px;left:48px;right:48px;z-index:3;
+      position:absolute;top:96px;left:var(--home-gutter);right:var(--home-gutter);z-index:3;
       display:flex;justify-content:space-between;align-items:center;gap:16px;
       color:var(--fg-2);pointer-events:none;
     }
@@ -598,9 +627,12 @@
 
     /* The plates */
     .px-plates{display:flex;gap:clamp(18px,2.1vw,34px);align-items:flex-end;}
+    /* Nearly twice the old height. Two rows had to split the stage between
+       them at 24vh each; one row gets the whole thing, which is most of the
+       reason for cutting to one. */
     .px-plate{
       position:relative;flex:none;overflow:clip;
-      height:clamp(140px,24vh,256px);
+      height:clamp(200px,48vh,470px);
       border:1px solid var(--rule-strong);background:var(--surface);
     }
     .px-plate.r-45{aspect-ratio:4/5;}
@@ -632,7 +664,7 @@
       text-transform:uppercase;color:var(--fg-2);max-width:100%;
     }
     .px-progress{
-      position:absolute;left:48px;right:48px;bottom:56px;z-index:2;
+      position:absolute;left:var(--home-gutter);right:var(--home-gutter);bottom:56px;z-index:2;
       height:1px;background:var(--rule);
     }
     .px-progress i{display:block;height:1px;width:0;background:var(--accent);}
@@ -675,6 +707,15 @@
     }
     .scroll-cue svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:cueBob 1.8s ease-in-out infinite;}
     @keyframes cueBob{0%,100%{transform:translateY(-2px);}50%{transform:translateY(3px);}}
+    /* An infinite loop, so it has to go under reduced motion. The CV cover's
+       arrow bobs the same way and is already switched off; this one was
+       missed because the shared reduced-motion block still names the old
+       template's .home-text/.edit-hint classes, none of which exist any
+       more. Kept here beside the component rather than added to that block,
+       which other branches are editing at the same time. */
+    @media (prefers-reduced-motion: reduce){
+      .scroll-cue svg{animation:none;}
+    }
 
     /* Tall wrapper = the scroll distance the pinned stage consumes */
     .cyl-wrap{--cyl-step:64vh;position:relative;height:calc(100vh + 6 * var(--cyl-step));}
@@ -1720,7 +1761,7 @@
 
   <!-- ── Territory 1 · PAPER ── -->
   <div class="terr terr-min" data-territory="paper">
-    <span class="spec-mark" data-section="Portfolio" style="top:92px;left:48px;"></span>
+    <span class="spec-mark" data-section="Portfolio" style="top:92px;"></span>
 
     <div class="hero-grid">
       <div class="hero-kicker t-label fade-in"><span class="bar"></span>Mechanical Engineer · Lebanon</div>
@@ -1763,7 +1804,6 @@
         </div>
         <div class="px-rows">
           <div class="px-track" id="px-track"></div>
-          <div class="px-track px-track-b" id="px-track-b" aria-hidden="true"></div>
         </div>
         <div class="px-progress"><i id="px-progress-bar"></i></div>
       </div>
@@ -1779,7 +1819,7 @@
         </svg>
         <!-- Left, like every other sliver: the stripe fan bleeds off the top-right
              corner and was covering a right-aligned mark. -->
-        <span class="spec-mark" data-section="Skills" style="top:96px;left:48px;"></span>
+        <span class="spec-mark" data-section="Skills" style="top:96px;"></span>
 
         <div class="cyl-stage">
           <div class="cyl-label">My Skills</div>
@@ -1824,7 +1864,7 @@
        never had the screen to itself the way 01–04 do. Hangs from the top edge
        rather than centring, same as the hero. -->
   <div class="terr terr-min" data-territory="ink">
-    <span class="spec-mark" data-section="Data" style="top:96px;left:48px;"></span>
+    <span class="spec-mark" data-section="Data" style="top:96px;"></span>
 
     <div class="stats-head t-label">
       <span>// By the numbers</span>
@@ -2562,8 +2602,8 @@ const PROJECTS = [
       { k:'Project State', v:'Ongoing' },
     ],
     // `story` sends this project down the long-form template. `gallery` is
-    // kept because the home parallax showcase reads it directly through
-    // SHOWCASE_ROWS — stills only, since pxGroup() has no video branch and
+    // kept because the home showcase row reads it directly through
+    // SHOWCASE_ROW — stills only, since pxGroup() has no video branch and
     // would print a raw .mp4 path as a tile label. The clips live in `story`,
     // which only the detail page renders.
     gallery: [
@@ -4082,41 +4122,90 @@ updateCanvasTerritory();
 const pxHome  = document.getElementById('home');   // homeSection is declared later; const, so no TDZ peeking
 const pxWrap  = document.getElementById('px-wrap');
 const pxTrack = document.getElementById('px-track');
-const pxTrackB = document.getElementById('px-track-b');
 const pxBar   = document.getElementById('px-progress-bar');
 
-const PX_RATIOS = ['r-45','r-1610','r-11','r-45','r-1610'];
+const PX_RATIOS = ['r-45','r-1610','r-11'];
 const IMG_RE = /\.(png|jpe?g|gif|webp|svg)$/i;
+/* Plates shown per project. The project's own page carries the full gallery;
+   this is a teaser.
 
-/* Two rows of two. Both rows are the same kind of thing — a project title
-   over its own plates — and differ only in which way they travel. Galleries
-   for projects that exist in PROJECTS are referenced, not copied, so the
-   image lists stay single-sourced. Planetary Gearbox is deliberately absent.
-   The two new entries have no PROJECTS record yet, so they carry labelled
-   tiles until their photos land. */
-const SHOWCASE_ROWS = [
-  [
-    { num:'01', badge:'Manufacturing \u00b7 CNC', title:'Wheel Hub CNC Machining',
-      gallery: (PROJECTS[1] && PROJECTS[1].gallery) || [] },
-    { num:'02', badge:'Aero \u00b7 CFD', title:'Generic SUV CFD',
-      gallery: (PROJECTS[2] && PROJECTS[2].gallery) || [] },
-  ],
-  [
-    { num:'04', badge:'Motorsport \u00b7 Vehicle Dynamics', title:'Formula Student',
-      gallery: (PROJECTS[3] && PROJECTS[3].gallery) || [] },
-    { num:'05', badge:'Machine Design \u00b7 CNC', title:'Custom CNC Machine Design',
-      gallery:['Gantry Assembly','Spindle Mount','Drive Train','First Cut'] },
-  ],
+   Two, not three, because of what the plates now measure. At 44vh a group of
+   three is about 1570px wide — wider than a 1600px window, so no project is
+   ever wholly on screen and you are reading the middle of one the whole way
+   along. That is the same complaint as the two-row version, turned on its
+   side. Two plates make a group about 1140px: one project at a time, with
+   the panel's edge to breathe against. It also cuts the pin from 5.2 screens
+   to 3.3. */
+const PX_PLATES = 2;
+
+/* The badge this project carries on #projects.
+
+   numberProjects() has already renumbered every card from DOM order by the
+   time this runs, so reading the rendered badge keeps the home row in step
+   with a reordered projects page. Restating the numbers here is how all four
+   of them came to be wrong: they were written when the cards were in a
+   different order, and the projects page has since been regrouped twice.
+
+   Matched on the PROJECTS index where the card has one. The Formula Student
+   banner and the under-construction card carry no data-proj, so those fall
+   back to matching the card's own title — which is not always the title the
+   showcase uses, hence a separate `card` field. */
+function pxBadgeNum(projIdx, cardTitle){
+  const cards = [...document.querySelectorAll('#projects .proj-brick')];
+  let card = projIdx != null
+    ? cards.find(c => c.dataset.proj === String(projIdx))
+    : null;
+  if (!card && cardTitle) {
+    card = cards.find(c => {
+      const t = c.querySelector('.brick-title');
+      return t && t.textContent.trim() === cardTitle;
+    });
+  }
+  const wm = card && card.querySelector('.brick-wm');
+  return wm ? wm.textContent.trim() : null;
+}
+
+/* One row, one direction.
+
+   It was two rows travelling against each other. That put two projects on
+   screen at once with nothing to say which to read first, and splitting the
+   stage between them capped the plates at 24vh — too small to be worth
+   stopping for. One row gets the whole stage.
+
+   Ordered strongest first: Wheel Hub is the only entry with real
+   photography, and the unbuilt machine goes last. Galleries for projects
+   that exist in PROJECTS are referenced, not copied, so the image lists stay
+   single-sourced. Planetary Gearbox is deliberately absent.
+
+   `card` is the title the project goes by on #projects, used only to find its
+   badge; `num` is the fallback if no card matches at all. */
+const SHOWCASE_ROW = [
+  { proj:1, badge:'Manufacturing \u00b7 CNC', title:'Wheel Hub CNC Machining',
+    card:'Wheel Hub CNC Machining', num:'02',
+    gallery: (PROJECTS[1] && PROJECTS[1].gallery) || [] },
+  { proj:3, badge:'Motorsport \u00b7 Vehicle Dynamics', title:'Formula Student',
+    card:'Formula Student', num:'01',
+    gallery: (PROJECTS[3] && PROJECTS[3].gallery) || [] },
+  { proj:2, badge:'Aero \u00b7 CFD', title:'Generic SUV CFD',
+    card:'Sketch, Model and CFD of a Generic SUV', num:'05',
+    gallery: (PROJECTS[2] && PROJECTS[2].gallery) || [] },
+  { proj:null, badge:'Machine Design \u00b7 CNC', title:'Custom CNC Machine Design',
+    card:'Custom CNC Machine Design', num:'04',
+    gallery:['Gantry Assembly','Spindle Mount','Drive Train'] },
 ];
 
-let pxDistance = 0, pxDistanceB = 0, pxPin = 0, pxStrip = false;
+let pxDistance = 0, pxPin = 0, pxStrip = false;
 
 function pxGroup(proj){
-  const plates = (proj.gallery || []).map((entry, i) => {
+  const num = pxBadgeNum(proj.proj, proj.card) || proj.num;
+  /* alt="" on purpose: these are decorative teaser crops and the project's
+     name is an <h3> immediately beside them. Captioning each with the same
+     project title put five identical alt strings in a row. */
+  const plates = (proj.gallery || []).slice(0, PX_PLATES).map((entry, i) => {
     const ratio = PX_RATIOS[i % PX_RATIOS.length];
     return IMG_RE.test(entry)
-      ? '<figure class="px-plate ' + ratio + '"><img src="' + entry + '" alt="' +
-          proj.title + '" loading="lazy" decoding="async"></figure>'
+      ? '<figure class="px-plate ' + ratio + '"><img src="' + entry +
+          '" alt="" loading="lazy" decoding="async"></figure>'
       : '<figure class="px-plate is-tile ' + ratio + '">' +
           '<span class="tile-n">' + String(i + 1).padStart(2, '0') + '</span>' +
           '<span class="tile-l">' + entry + '</span></figure>';
@@ -4125,7 +4214,7 @@ function pxGroup(proj){
   return '<article class="px-group">' +
            '<header class="px-group-head">' +
              '<span class="px-group-meta"><span class="bar"></span>' +
-               '<span class="t-label">' + proj.num + ' \u00b7 ' + proj.badge + '</span></span>' +
+               '<span class="t-label">' + num + ' \u00b7 ' + proj.badge + '</span></span>' +
              '<h3 class="px-group-title">' + proj.title + '</h3>' +
            '</header>' +
            '<div class="px-group-rule"></div>' +
@@ -4134,14 +4223,14 @@ function pxGroup(proj){
 }
 
 function buildGallery(){
-  if (!pxTrack || !pxTrackB) return;
-  pxTrack.innerHTML  = SHOWCASE_ROWS[0].map(pxGroup).join('');
-  pxTrackB.innerHTML = SHOWCASE_ROWS[1].map(pxGroup).join('');
+  if (!pxTrack) return;
+  pxTrack.innerHTML = SHOWCASE_ROW.map(pxGroup).join('');
 }
 
-/* Each row travels its own full distance over the same progress, so they
-   finish together regardless of which is wider. The pin lasts as long as the
-   longer of the two needs. */
+/* The pin is exactly the row's overhang: how far the track sticks out past
+   the viewport is how far it has to travel, and no further. With two rows it
+   was the longer of the two, so the shorter row finished early and sat
+   still; with one there is nothing to reconcile. */
 function layoutGallery(){
   if (!pxWrap || !pxTrack) return;
   /* No width gate: a narrow desktop window should still pin. Touch keeps the
@@ -4153,14 +4242,11 @@ function layoutGallery(){
   if (strip) {
     pxWrap.style.height = '';
     pxTrack.style.transform = '';
-    if (pxTrackB) pxTrackB.style.transform = '';
     return;
   }
 
-  const vw = window.innerWidth;
-  pxDistance  = Math.max(0, pxTrack.scrollWidth - vw);
-  pxDistanceB = pxTrackB ? Math.max(0, pxTrackB.scrollWidth - vw) : 0;
-  pxPin = Math.max(pxDistance, pxDistanceB);
+  pxDistance = Math.max(0, pxTrack.scrollWidth - window.innerWidth);
+  pxPin = pxDistance;
   pxWrap.style.height = (window.innerHeight + pxPin) + 'px';
   updateGallery();
 }
@@ -4172,10 +4258,8 @@ function updateGallery(){
   const rect = pxWrap.getBoundingClientRect();
   const p = pxPin > 0 ? Math.min(1, Math.max(0, -rect.top / pxPin)) : 0;
 
-  // Row A unwinds leftward from 0; row B starts fully left and unwinds to 0,
-  // so the two travel against each other off one scroll.
+  // One track, unwinding leftward from 0 across the whole pin.
   pxTrack.style.transform = 'translate3d(' + (-p * pxDistance) + 'px,0,0)';
-  if (pxTrackB) pxTrackB.style.transform = 'translate3d(' + (-(1 - p) * pxDistanceB) + 'px,0,0)';
   if (pxBar) pxBar.style.width = (p * 100) + '%';
 }
 
