@@ -312,7 +312,8 @@ After a scripted edit, verify: the file still decodes as UTF-8, `{` and `}` bala
 ## Known debt
 
 Documented in the README's Gotchas, but worth knowing before you touch related code: the
-contact form is decorative (validates, sends nothing); project cards are `<div onclick>` and
+contact form POSTs to Web3Forms but still carries a placeholder access key, so until that is
+filled in it falls back to `mailto:`; project cards are `<div onclick>` and
 not keyboard-reachable; the home bio is `contenteditable` and edits save nowhere; there is no
 print stylesheet; images are unoptimised; most project galleries are labelled placeholder
 tiles, not real photography.
