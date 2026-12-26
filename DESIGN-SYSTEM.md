@@ -189,6 +189,14 @@ favicon as a square.
   these to arbitrary values.
 - **Full-bleed by default.** Panels run edge to edge; content sits on an inset grid inside
   them. Never put a panel in a rounded card with a margin.
+- **The shell: content stops at `--shell` (1260px), the panel behind it does not.**
+  `section` sets `padding-inline:max(48px, calc((100% - var(--shell)) / 2))`, so past about
+  1356px the padding grows rather than the content. Backgrounds still reach both edges; only
+  the type and the grids are held to a measure. Below that width it resolves to the old 48px
+  and nothing moves. 1260 is the cap `.cv-layout` already used for its two-column grid, so
+  the widest page sets the ceiling for the rest. `#home` and `#formula-student` are
+  `padding:0` and opt out — their `.terr` panels pad themselves, and the pinned stages
+  inside need the full width for their travel.
 - **Breakpoints:** `1000px`, `860px`, `768px`, `580px`.
 - **Border radius is `0`.** Everywhere. Not on buttons, inputs, images, tags or portraits.
 

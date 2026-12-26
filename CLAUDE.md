@@ -270,6 +270,11 @@ re-runs on `document.fonts.ready` for the same reason `layoutCylinder()` does.
 - **No shadows anywhere.** Hover and press invert colour instead. `--snap`
   (`.16s cubic-bezier(.4,0,.2,1)`) is the standard transition.
 - **Hairlines, not borders** — `1px`. Weight comes from type, not from thicker rules.
+- **Content stops at `--shell` (1260px); the panel behind it does not.** `section` grows
+  its inline padding past ~1356px instead of letting the content spread. Do not cap a
+  panel's own width to achieve this — the full-bleed colour blocking is the design.
+  `#home` and `#formula-student` opt out with `padding:0`; the pinned stages inside
+  them need the full viewport, so capping their static content is a separate job.
 - **Square corners everywhere except the CV cover's picture**, whose radius belongs to
   that artwork rather than to the design language. Not even its own button takes it.
 - **`openProject(idx)` takes a raw array index that does not match the card badge.** Append to

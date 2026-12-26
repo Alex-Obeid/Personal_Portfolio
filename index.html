@@ -468,7 +468,22 @@
     .nav-links a:hover::after,.nav-links a.active::after{width:100%;}
 
     /* SECTIONS */
-    section{min-height:100vh;display:none;padding:120px 48px 80px;background:var(--bg);color:var(--fg);}
+    /* ══ THE SHELL ══
+       Content stops at --shell; the panel behind it does not. Past about
+       1356px the inline padding grows instead of the content, so backgrounds
+       still reach both edges while the type and the grids sit in a measure.
+       Below that the max() resolves to the old 48px and nothing moves.
+
+       1260 is not a new number: it is the cap .cv-layout already chose for
+       its two-column grid, so the widest page on the site sets the ceiling
+       for the rest rather than a figure picked out of the air.
+
+       #home and #formula-student set padding:0 and are unaffected — their
+       .terr panels supply their own padding, and the three pinned stages
+       inside them need the full width for their travel. Capping the static
+       content inside those panels is a separate job. */
+    :root{--shell:1260px;}
+    section{min-height:100vh;display:none;padding:120px 48px 80px;padding-inline:max(48px,calc((100% - var(--shell)) / 2));background:var(--bg);color:var(--fg);}
     section.active{display:block;}
     #home{display:none;}
     /* Full-bleed: the territories inside supply their own padding. Without
